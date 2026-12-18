@@ -42,10 +42,11 @@ function jh_mcp_abilities_uninstall_site() {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time prefix cleanup on uninstall.
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 			$wpdb->esc_like( '_transient_jh_mcp_' ) . '%',
 			$wpdb->esc_like( '_transient_timeout_jh_mcp_' ) . '%',
-			$wpdb->esc_like( 'jh_mcp_used_' ) . '%'
+			$wpdb->esc_like( 'jh_mcp_used_' ) . '%',
+			$wpdb->esc_like( 'jh_mcp_oauth_credential_jh_mcp_' ) . '%'
 		)
 	);
 

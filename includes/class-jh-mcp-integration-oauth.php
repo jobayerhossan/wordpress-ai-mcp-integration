@@ -72,6 +72,7 @@ final class JH_MCP_Integration_OAuth {
 		add_action( 'init', array( __CLASS__, 'maybe_flush' ), 22 );
 		add_action( 'jh_mcp_oauth_remove_lock', array( __CLASS__, 'remove_lock' ) );
 		add_action( 'jh_mcp_prune_activity', array( __CLASS__, 'prune_clients' ) );
+		add_action( 'jh_mcp_prune_activity', array( __CLASS__, 'prune_credentials' ) );
 
 		// Credential changes and role changes end every AI connection of that user.
 		add_action( 'wp_set_password', array( __CLASS__, 'on_set_password' ), 10, 3 );
@@ -478,11 +479,13 @@ final class JH_MCP_Integration_OAuth {
 
 		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$rate    = 'jh_mcp_reg_rate_' . hash( 'sha256', $address );
-		$count   = (int) get_transient( $rate );
+		$count   = (int) self::read_credential( $rate );
 		if ( $count >= 10 ) {
 			self::fail( 'rate_limited', 429 );
 		}
-		set_transient( $rate, $count + 1, HOUR_IN_SECONDS );
+		if ( ! self::store_credential( $rate, $count + 1, HOUR_IN_SECONDS ) ) {
+			self::fail( 'server_error', 500 );
+		}
 
 		$clients = self::prune_clients( self::clients() );
 		if ( count( $clients ) >= self::MAX_CLIENTS ) {
@@ -926,7 +929,7 @@ final class JH_MCP_Integration_OAuth {
 				);
 			}
 			$code = bin2hex( random_bytes( 32 ) );
-			set_transient(
+			$stored = self::store_credential(
 				'jh_mcp_auth_code_' . hash( 'sha256', $code ),
 				array(
 					'auth'    => $auth,
@@ -935,7 +938,13 @@ final class JH_MCP_Integration_OAuth {
 				),
 				5 * MINUTE_IN_SECONDS
 			);
-			self::trace( 'authorization', 'approved' );
+			$saved = self::read_credential( 'jh_mcp_auth_code_' . hash( 'sha256', $code ) );
+			$detail = ! $stored || ! is_array( $saved ) ? 'authorization_code_storage_failed' : ( ! self::grant_valid( (int) ( $saved['user_id'] ?? 0 ), (string) ( $saved['grant'] ?? '' ), $auth['client_id'], true ) ? 'approval_record_storage_failed' : 'authorization_code_and_approval_saved' );
+			if ( 'authorization_code_and_approval_saved' !== $detail ) {
+				self::trace( 'authorization', 'invalid_request', array( 'detail' => $detail ) );
+				self::fail( 'server_error', 500 );
+			}
+			self::trace( 'authorization', 'approved', array( 'detail' => $detail ) );
 			self::client_redirect(
 				$auth,
 				array(
@@ -1116,7 +1125,9 @@ final class JH_MCP_Integration_OAuth {
 			'scope'    => $auth['scope'],
 			'grant'    => (string) $grant_id,
 		);
-		set_transient( 'jh_mcp_access_' . hash( 'sha256', $access ), $record, $expiry );
+		if ( ! self::store_credential( 'jh_mcp_access_' . hash( 'sha256', $access ), $record, $expiry ) ) {
+			self::fail( 'server_error', 500 );
+		}
 		$result = array(
 			'access_token' => $access,
 			'token_type'   => 'Bearer',
@@ -1125,12 +1136,78 @@ final class JH_MCP_Integration_OAuth {
 		);
 		if ( false !== strpos( ' ' . $auth['scope'] . ' ', ' offline_access ' ) ) {
 			$refresh = bin2hex( random_bytes( 32 ) );
-			set_transient( 'jh_mcp_refresh_' . hash( 'sha256', $refresh ), $record, self::REFRESH_TTL );
+			if ( ! self::store_credential( 'jh_mcp_refresh_' . hash( 'sha256', $refresh ), $record, self::REFRESH_TTL ) ) {
+				self::delete_credential( 'jh_mcp_access_' . hash( 'sha256', $access ) );
+				self::fail( 'server_error', 500 );
+			}
 			$result['refresh_token'] = $refresh;
 		}
 		self::touch_grant( $user_id, $grant_id );
 		self::touch_client( $auth['client_id'] );
 		return $result;
+	}
+
+
+	/**
+	 * Persist OAuth state across web requests even if a host uses a
+	 * request-local or unreliable external object cache. Keys contain only
+	 * a SHA-256 digest; expiration is enforced on every read.
+	 */
+	private static function credential_option( $key ) {
+		return is_string( $key ) && 1 === preg_match( '/^jh_mcp_(?:auth_code|access|refresh|reg_rate)_[a-f0-9]{64}$/D', $key )
+			? 'jh_mcp_oauth_credential_' . $key : '';
+	}
+
+	private static function store_credential( $key, $record, $ttl ) {
+		global $wpdb;
+		$name = self::credential_option( $key );
+		$json = wp_json_encode( $record );
+		if ( '' === $name || false === $json || $ttl <= 0 ) {
+			return false;
+		}
+		$value = (string) ( time() + (int) $ttl ) . ':' . $json;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- OAuth state must survive requests independently of object caching.
+		$result = $wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off') ON DUPLICATE KEY UPDATE option_value = %s, autoload = 'off'", $name, $value, $value ) );
+		return false !== $result;
+	}
+
+	private static function read_credential( $key ) {
+		global $wpdb;
+		$name = self::credential_option( $key );
+		if ( '' === $name ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read persisted credential state rather than a possibly request-local cache.
+		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+		$parts = explode( ':', $value, 2 );
+		if ( 2 !== count( $parts ) || ! ctype_digit( $parts[0] ) || (int) $parts[0] <= time() ) {
+			return false;
+		}
+		$record = json_decode( $parts[1], true );
+		return JSON_ERROR_NONE === json_last_error() ? $record : false;
+	}
+
+	private static function delete_credential( $key ) {
+		global $wpdb;
+		$name = self::credential_option( $key );
+		if ( '' !== $name ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Delete only the exact hashed credential key.
+			$wpdb->delete( $wpdb->options, array( 'option_name' => $name ), array( '%s' ) );
+		}
+	}
+
+	/**
+	 * Remove expired credential records, including replay tombstones.
+	 * Expiration is checked even when WP-Cron has not yet run.
+	 */
+	public static function prune_credentials() {
+		global $wpdb;
+		$prefix = $wpdb->esc_like( 'jh_mcp_oauth_credential_jh_mcp_' ) . '%';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Only expired records in this plugin's dedicated namespace.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND CAST(SUBSTRING_INDEX(option_value, ':', 1) AS UNSIGNED) <= %d", $prefix, time() ) );
 	}
 
 	/**
@@ -1233,7 +1310,7 @@ final class JH_MCP_Integration_OAuth {
 			$code   = self::field( 'code', self::submitted() );
 			$hash   = hash( 'sha256', $code );
 			$key    = 'jh_mcp_auth_code_' . $hash;
-			$stored = get_transient( $key );
+			$stored = self::read_credential( $key );
 			if ( is_array( $stored ) && ! empty( $stored['used'] ) ) {
 				// RFC 6749 §4.1.2: a code presented again after it was redeemed
 				// revokes the tokens it issued.
@@ -1244,7 +1321,8 @@ final class JH_MCP_Integration_OAuth {
 				self::fail( 'invalid_grant' );
 			}
 			if ( ! is_array( $stored ) || ! isset( $stored['auth'], $stored['user_id'], $stored['grant'] ) ) {
-				self::trace( 'token', 'invalid_grant' );
+				$detail = '' === $code ? 'authorization_code_missing' : ( 1 !== preg_match( '/^[a-f0-9]{64}$/D', $code ) ? 'authorization_code_malformed' : ( false === $stored ? 'authorization_code_not_found' : 'authorization_code_record_invalid' ) );
+				self::trace( 'token', 'invalid_grant', array( 'detail' => $detail ) );
 				self::fail( 'invalid_grant' );
 			}
 			$auth = $stored['auth'];
@@ -1262,7 +1340,7 @@ final class JH_MCP_Integration_OAuth {
 				self::fail( 'invalid_grant' );
 			}
 			// Keep a tombstone for the code's remaining life so a later replay is recognised.
-			set_transient(
+			$tombstone_saved = self::store_credential(
 				$key,
 				array(
 					'used'    => true,
@@ -1272,8 +1350,11 @@ final class JH_MCP_Integration_OAuth {
 				),
 				10 * MINUTE_IN_SECONDS
 			);
+			if ( ! $tombstone_saved ) {
+				self::fail( 'server_error', 500 );
+			}
 			if ( ! self::grant_valid( (int) $stored['user_id'], (string) $stored['grant'], $client, true ) ) {
-				self::trace( 'token', 'invalid_grant' );
+				self::trace( 'token', 'invalid_grant', array( 'detail' => 'approval_record_missing_or_mismatch' ) );
 				self::fail( 'invalid_grant' );
 			}
 			$issued = self::issue_tokens( $auth, $stored['user_id'], $stored['grant'] );
@@ -1285,7 +1366,7 @@ final class JH_MCP_Integration_OAuth {
 			$refresh = self::field( 'refresh_token', self::submitted() );
 			$hash    = hash( 'sha256', $refresh );
 			$key     = 'jh_mcp_refresh_' . $hash;
-			$stored  = get_transient( $key );
+			$stored  = self::read_credential( $key );
 			if ( ! is_array( $stored ) || ( $stored['client'] ?? '' ) !== $client ) {
 				self::trace( 'refresh', 'invalid_grant' );
 				self::fail( 'invalid_grant' );
@@ -1311,7 +1392,7 @@ final class JH_MCP_Integration_OAuth {
 				self::fail( 'invalid_grant' );
 			}
 			// Keep a tombstone so later reuse is recognised as replay.
-			set_transient(
+			$tombstone_saved = self::store_credential(
 				$key,
 				array(
 					'used'    => true,
@@ -1321,6 +1402,9 @@ final class JH_MCP_Integration_OAuth {
 				),
 				self::REFRESH_TTL
 			);
+			if ( ! $tombstone_saved ) {
+				self::fail( 'server_error', 500 );
+			}
 			$auth   = array(
 				'client_id' => $client,
 				'resource'  => $stored['resource'],
@@ -1355,9 +1439,9 @@ final class JH_MCP_Integration_OAuth {
 		}
 		$hash = hash( 'sha256', $token );
 		foreach ( array( 'jh_mcp_access_', 'jh_mcp_refresh_' ) as $prefix ) {
-			$entry = get_transient( $prefix . $hash );
+			$entry = self::read_credential( $prefix . $hash );
 			if ( is_array( $entry ) && ( $entry['client'] ?? '' ) === $client ) {
-				delete_transient( $prefix . $hash );
+				self::delete_credential( $prefix . $hash );
 				if ( 'jh_mcp_refresh_' === $prefix && empty( $entry['used'] ) ) {
 					self::revoke_grant( absint( $entry['user_id'] ?? 0 ), (string) ( $entry['grant'] ?? '' ) );
 				}
@@ -1383,7 +1467,7 @@ final class JH_MCP_Integration_OAuth {
 		if ( ! preg_match( '/^Bearer ([a-f0-9]{64})$/i', trim( $header ), $match ) ) {
 			return new WP_Error( 'jh_mcp_oauth_malformed' );
 		}
-		$record = get_transient( 'jh_mcp_access_' . hash( 'sha256', strtolower( $match[1] ) ) );
+		$record = self::read_credential( 'jh_mcp_access_' . hash( 'sha256', strtolower( $match[1] ) ) );
 		if ( ! is_array( $record ) ) {
 			return new WP_Error( 'jh_mcp_oauth_unknown' );
 		}

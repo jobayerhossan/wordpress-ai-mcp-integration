@@ -4,7 +4,7 @@ Tags: mcp, abilities, ai, automation
 Requires at least: 6.9
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,11 @@ Go to Settings > WordPress AI MCP Integration > Connections and revoke the conne
 It turns off the built-in ChatGPT and Claude connections. Actions remain available through the WordPress Abilities REST API and the official MCP Adapter to users who authenticate another way, such as with an Application Password. To restrict every route, hide read-only actions or leave editing actions disabled.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix OAuth authorization codes and tokens disappearing between requests on hosts with unreliable object caching.
+* Persist expiring, hashed-key credential records in the WordPress database; preserve PKCE, resource binding, grants, and replay protection.
+* Improve safe OAuth diagnostics and remove credential records on uninstall. Existing connections from 1.0.0 must reconnect.
 
 = 1.0.0 =
 * Initial release.

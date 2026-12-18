@@ -128,9 +128,15 @@ $grant    = static function ( $user_id ) {
 	update_user_option( $user_id, JH_MCP_Integration_OAuth::GRANTS_OPTION, $grants );
 	return $id;
 };
-$mint     = static function ( $user_id, $resource, $scope, $grant_id = null ) use ( $grant ) {
+$credential_call = static function ( $method, ...$args ) {
+	$reflection = new ReflectionMethod( 'JH_MCP_Integration_OAuth', $method );
+	$reflection->setAccessible( true );
+	return $reflection->invoke( null, ...$args );
+};
+$mint     = static function ( $user_id, $resource, $scope, $grant_id = null ) use ( $grant, $credential_call, $assert ) {
 	$token = bin2hex( random_bytes( 32 ) );
-	set_transient(
+	$stored = $credential_call(
+		'store_credential',
 		'jh_mcp_access_' . hash( 'sha256', $token ),
 		array(
 			'user_id'  => $user_id,
@@ -141,6 +147,7 @@ $mint     = static function ( $user_id, $resource, $scope, $grant_id = null ) us
 		),
 		300
 	);
+	$assert( true === $stored, 'Test access credential must be persisted.' );
 	return $token;
 };
 $authed   = static function ( $token, $method, $params = array() ) {
@@ -186,7 +193,7 @@ $assert( 401 === $authed( 'not-a-token', 'tools/call', array( 'name' => 'jh-list
 $assert( 401 === $authed( $mint( $editor, 'https://evil.example/mcp', 'mcp' ), 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Tokens for another resource must be rejected.' );
 $assert( 403 === $authed( $mint( $editor, $endpoint, 'offline_access' ), 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Tokens without the mcp scope must be rejected as insufficient_scope.' );
 $assert( 401 === $authed( $mint( $reader, $endpoint, 'mcp' ), 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Users without edit_posts must be rejected.' );
-delete_transient( 'jh_mcp_access_' . hash( 'sha256', $valid ) );
+$credential_call( 'delete_credential', 'jh_mcp_access_' . hash( 'sha256', $valid ) );
 $assert( 401 === $authed( $valid, 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Expired access tokens must be rejected.' );
 
 // Every token must belong to a live grant; revoking the grant revokes the token.

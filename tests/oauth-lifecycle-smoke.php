@@ -76,6 +76,28 @@ $pruned  = JH_MCP_Integration_OAuth::prune_clients( $clients );
 $assert( array( 'pending_new', 'active' ) === array_keys( $pruned ), 'Pruning must drop stale pending, idle, legacy-unused and malformed clients only.' );
 $assert( false !== has_action( 'jh_mcp_prune_activity', array( 'JH_MCP_Integration_OAuth', 'prune_clients' ) ), 'Client pruning must run on the daily cron.' );
 
+// Credential storage bypasses request-local cache and expires without WP-Cron.
+$key = 'jh_mcp_auth_code_' . hash( 'sha256', wp_generate_uuid4() );
+$record = array( 'client' => 'jh_lifecycle', 'user_id' => 1 );
+$external_cache = wp_using_ext_object_cache();
+wp_using_ext_object_cache( true );
+try {
+	$assert( true === $call( 'store_credential', $key, $record, 300 ), 'Authorization state must persist with an external object cache enabled.' );
+	$assert( $record === $call( 'read_credential', $key ), 'Database credential must be retrievable independently of the object cache.' );
+	$assert( true === $call( 'store_credential', $key, array( 'used' => true ), 300 ), 'Replay tombstone must persist.' );
+	$assert( array( 'used' => true ) === $call( 'read_credential', $key ), 'Replay tombstone must replace authorization state.' );
+	$assert( true === $call( 'store_credential', $key, $record, 1 ), 'Short-lived credential must persist.' );
+	sleep( 2 );
+	$assert( false === $call( 'read_credential', $key ), 'Expired credential must not be accepted even without cron.' );
+	JH_MCP_Integration_OAuth::prune_credentials();
+	$assert( false === $call( 'read_credential', $key ), 'Expired credential must remain unavailable after cleanup.' );
+	$assert( false === $call( 'store_credential', 'invalid_key', $record, 300 ), 'Credential storage must reject unrelated keys.' );
+} finally {
+	wp_using_ext_object_cache( $external_cache );
+	$call( 'delete_credential', $key );
+}
+$assert( false !== has_action( 'jh_mcp_prune_activity', array( 'JH_MCP_Integration_OAuth', 'prune_credentials' ) ), 'Expired credential cleanup must run on cron.' );
+
 // 3. Single-use locks are atomic and age-aware (L1).
 $hash = hash( 'sha256', 'lifecycle-' . wp_rand() );
 $assert( true === $call( 'consume_lock', $hash ), 'First claim must succeed.' );
