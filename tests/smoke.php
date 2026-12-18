@@ -39,6 +39,7 @@ $write_abilities = array(
 	'update-content',
 	'restore-revision',
 	'update-media-alt',
+	'set-featured-image',
 	'upload-image',
 	'rank-math-update',
 	'rankmath-create-redirect',

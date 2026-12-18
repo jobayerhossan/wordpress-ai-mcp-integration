@@ -4,7 +4,7 @@ Tags: mcp, abilities, ai, automation
 Requires at least: 6.9
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ WordPress AI integration maintained by Jobayer Hossan, featuring permission-chec
 Maintained by Jobayer Hossan (https://jobayerhossan.com).
 
 
-WordPress AI MCP Integration lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 54 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
+WordPress AI MCP Integration lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 55 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
 
 AI assistants reach these actions through MCP (Model Context Protocol). Connect ChatGPT or Claude through the plugin's built-in MCP endpoint and WordPress sign-in, or use a compatible MCP provider such as the official MCP Adapter. The abilities also work through the WordPress Abilities API without any AI assistant connected.
 
@@ -40,7 +40,11 @@ When the Rank Math Redirections module is active, administrators can use six add
 
 == Privacy & External Services ==
 
-This plugin does not send website data to a centralized service or use analytics trackers. Its MCP endpoint runs on the installed WordPress site. The external services listed below are optional, and installing or activating the plugin does not automatically transmit data to them.
+This plugin does not send website data to a centralized service or use analytics trackers. Its MCP endpoint runs on the installed WordPress site. AI and audit services are optional. WordPress periodically checks GitHub for plugin updates as described below.
+
+= GitHub release updates =
+
+During normal WordPress plugin update checks, the server requests the latest public stable release from https://api.github.com/repos/jobayerhossan/wordpress-ai-mcp-integration/releases/latest. The request sends the plugin version in its user agent and the usual connection metadata (including the server IP). It sends no WordPress content, users, OAuth credentials or API keys. Administrators can choose whether to install or automatically update the plugin using native WordPress controls. GitHub terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service . Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement .
 
 = Google PageSpeed Insights (Google) =
 
@@ -107,6 +111,11 @@ Go to Settings > WordPress AI MCP Integration > Connections and revoke the conne
 It turns off the built-in ChatGPT and Claude connections. Actions remain available through the WordPress Abilities REST API and the official MCP Adapter to users who authenticate another way, such as with an Application Password. To restrict every route, hide read-only actions or leave editing actions disabled.
 
 == Changelog ==
+
+= 1.0.2 =
+* Assign an existing Media Library image as a featured image with permission and current-image checks.
+* Append categories and tags without removing existing assignments.
+* Discover stable GitHub release updates in the WordPress dashboard when the repository is public.
 
 = 1.0.1 =
 * Fix OAuth authorization codes and tokens disappearing between requests on hosts with unreliable object caching.

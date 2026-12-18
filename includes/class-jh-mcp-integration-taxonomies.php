@@ -93,8 +93,8 @@ final class JH_MCP_Integration_Taxonomies {
 		);
 		JH_MCP_Integration::add(
 			'assign-post-terms',
-			__( 'Replace Assigned Taxonomy Terms', 'wordpress-ai-mcp-integration' ),
-			__( 'Replace the terms for one permitted post after comparing its current assignment revision. An empty array clears the terms.', 'wordpress-ai-mcp-integration' ),
+			__( 'Assign Taxonomy Terms', 'wordpress-ai-mcp-integration' ),
+			__( 'Assign categories, tags or public terms after reading the current assignment revision. Use append to keep existing terms; replace (default) replaces the entire set.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_id'           => $int,
@@ -105,6 +105,7 @@ final class JH_MCP_Integration_Taxonomies {
 						'maxItems'    => 30,
 						'uniqueItems' => true,
 					),
+					'mode'              => array( 'type' => 'string', 'enum' => array( 'append', 'replace' ) ),
 					'expected_revision' => array(
 						'type'    => 'string',
 						'pattern' => '^[a-f0-9]{64}$',
@@ -383,7 +384,11 @@ final class JH_MCP_Integration_Taxonomies {
 			}
 			$term_ids[] = $id;
 		}
-		$changed = wp_set_object_terms( $post->ID, $term_ids, $tax->name, false );
+		$mode = $input['mode'] ?? 'replace';
+		if ( ! in_array( $mode, array( 'append', 'replace' ), true ) ) {
+			return new WP_Error( 'jh_mcp_taxonomy_mode', __( 'Invalid assignment mode.', 'wordpress-ai-mcp-integration' ) );
+		}
+		$changed = wp_set_object_terms( $post->ID, $term_ids, $tax->name, 'append' === $mode );
 		if ( is_wp_error( $changed ) ) {
 			return $changed;
 		}

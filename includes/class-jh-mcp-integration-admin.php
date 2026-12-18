@@ -46,6 +46,7 @@ final class JH_MCP_Integration_Admin {
 			'yoast-seo-update'               => __( 'Update SEO titles, descriptions, and focus keywords in Yoast SEO', 'wordpress-ai-mcp-integration' ),
 			'wc-update-prices'               => __( 'Update regular and sale prices for an individual WooCommerce product or variation', 'wordpress-ai-mcp-integration' ),
 			'upload-image'                   => __( 'Import images from secure public web links into the Media Library', 'wordpress-ai-mcp-integration' ),
+			'set-featured-image'             => __( 'Assign an existing featured image to editable content', 'wordpress-ai-mcp-integration' ),
 			'update-media-alt'               => __( 'Update image alternative text', 'wordpress-ai-mcp-integration' ),
 			'create-custom-draft'            => __( 'Create drafts in supported custom content types', 'wordpress-ai-mcp-integration' ),
 			'update-custom-content'          => __( 'Update custom content without overwriting newer changes', 'wordpress-ai-mcp-integration' ),

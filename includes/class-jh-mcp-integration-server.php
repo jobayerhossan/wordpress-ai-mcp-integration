@@ -369,7 +369,7 @@ final class JH_MCP_Integration_Server {
 		return array(
 			array(
 				'name'            => 'jh-list-abilities',
-				'title'           => 'List BC WordPress Abilities',
+				'title'           => 'List WordPress Abilities',
 				'description'     => 'Discover permitted WordPress abilities registered by WordPress AI MCP Integration.',
 				'inputSchema'     => $schema,
 				'securitySchemes' => $auth_scheme,
@@ -377,8 +377,8 @@ final class JH_MCP_Integration_Server {
 			),
 			array(
 				'name'            => 'jh-get-ability-info',
-				'title'           => 'Describe a BC WordPress Ability',
-				'description'     => 'Get the input schema, output schema and description of one BC ability before using it.',
+				'title'           => 'Describe a WordPress Ability',
+				'description'     => 'Get the input schema, output schema and description of one WordPress ability before using it.',
 				'inputSchema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -395,8 +395,8 @@ final class JH_MCP_Integration_Server {
 			),
 			array(
 				'name'            => 'jh-execute-ability',
-				'title'           => 'Execute a Permitted BC WordPress Ability',
-				'description'     => 'Execute a BC ability. WordPress permission and admin write opt-in controls always apply. Inspect the schema and confirm writes before calling.',
+				'title'           => 'Execute a Permitted WordPress Ability',
+				'description'     => 'Execute a WordPress ability. WordPress permission and admin write opt-in controls always apply. Inspect the schema and confirm writes before calling.',
 				'inputSchema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -426,7 +426,7 @@ final class JH_MCP_Integration_Server {
 	}
 
 	/**
-	 * Resolve only BC abilities and never expose other plugins' operations.
+	 * Resolve only WordPress abilities and never expose other plugins' operations.
 	 *
 	 * @param string $name Complete ability name.
 	 * @return WP_Ability|null
@@ -442,7 +442,7 @@ final class JH_MCP_Integration_Server {
 	}
 
 	/**
-	 * Describe a BC ability.
+	 * Describe a WordPress ability.
 	 *
 	 * @param WP_Ability $ability Resolved ability instance.
 	 * @return array
@@ -605,7 +605,7 @@ final class JH_MCP_Integration_Server {
 		$target  = isset( $args['ability_name'] ) ? $args['ability_name'] : '';
 		$ability = self::jh_ability( $target );
 		if ( ! $ability ) {
-			return self::tool_result( array( 'error' => 'Unknown BC ability.' ), true );
+			return self::tool_result( array( 'error' => 'Unknown WordPress ability.' ), true );
 		}
 		if ( 'jh-get-ability-info' === $name ) {
 			if ( true !== $ability->check_permissions( array() ) ) {

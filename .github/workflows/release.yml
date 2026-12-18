@@ -1,0 +1,44 @@
+name: Publish versioned plugin release
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "7.4"
+      - name: Verify version and lint PHP
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fx " * Version: $version" wordpress-ai-mcp-integration.php
+          grep -Fx "define( 'JH_MCP_INTEGRATION_VERSION', '$version' );" wordpress-ai-mcp-integration.php
+          grep -Fx "Stable tag: $version" readme.txt
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Build installable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist/wordpress-ai-mcp-integration/{includes,assets}
+          cp wordpress-ai-mcp-integration.php readme.txt LICENSE uninstall.php dist/wordpress-ai-mcp-integration/
+          cp includes/*.php dist/wordpress-ai-mcp-integration/includes/
+          cp assets/admin.css assets/admin.js dist/wordpress-ai-mcp-integration/assets/
+          (cd dist && zip -qr "wordpress-ai-mcp-integration-$version.zip" wordpress-ai-mcp-integration)
+          unzip -t "dist/wordpress-ai-mcp-integration-$version.zip"
+      - name: Publish release with installable asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/wordpress-ai-mcp-integration-$version.zip" --verify-tag --title "Version $version" --generate-notes

@@ -395,6 +395,7 @@ final class JH_MCP_Integration {
 			'excerpt'   => $post->post_excerpt,
 			'revision'  => self::revision( $post ),
 			'url'       => get_permalink( $post ),
+			'featured_image_id' => (int) get_post_thumbnail_id( $post->ID ),
 		);
 	}
 

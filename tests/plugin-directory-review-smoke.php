@@ -41,7 +41,7 @@ foreach (
 $header = get_file_data( $plugin_dir . '/wordpress-ai-mcp-integration.php', array( 'Version' => 'Version' ) );
 $assert( isset( $header['Version'] ) && JH_MCP_INTEGRATION_VERSION === $header['Version'], 'Plugin version header and constant must agree.' );
 $assert( false !== strpos( $readme, 'Stable tag: ' . $header['Version'] ), 'Readme stable tag and plugin header must agree.' );
-$assert( '1.0.0' === $header['Version'], 'The WordPress.org submission build must declare stable version 1.0.0.' );
+$assert( false !== strpos( $readme, '= ' . $header['Version'] . ' =' ), 'Current changelog must match the release version.' );
 $assert( false !== strpos( $readme, '= 1.0.0 =' ), 'First public changelog must match version 1.0.0.' );
 
 JH_MCP_Integration_Admin::register_setting();

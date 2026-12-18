@@ -52,6 +52,7 @@ final class JH_MCP_Integration_UI {
 			'yoast-seo-update'          => __( 'Update Yoast SEO', 'wordpress-ai-mcp-integration' ),
 			'wc-update-prices'          => __( 'Edit WooCommerce prices', 'wordpress-ai-mcp-integration' ),
 			'upload-image'              => __( 'Import an image', 'wordpress-ai-mcp-integration' ),
+			'set-featured-image'        => __( 'Set featured image', 'wordpress-ai-mcp-integration' ),
 			'update-media-alt'          => __( 'Edit image alt text', 'wordpress-ai-mcp-integration' ),
 			'create-custom-draft'       => __( 'Create a custom content draft', 'wordpress-ai-mcp-integration' ),
 			'update-custom-content'     => __( 'Edit custom content', 'wordpress-ai-mcp-integration' ),
@@ -434,7 +435,7 @@ final class JH_MCP_Integration_UI {
 			__( 'Elementor', 'wordpress-ai-mcp-integration' )          => array( 'elementor-update-text', 'elementor-undo', 'elementor-create-document', 'elementor-update-settings', 'elementor-add-element', 'elementor-delete-element', 'elementor-move-element', 'elementor-regenerate-css' ),
 			__( 'WooCommerce', 'wordpress-ai-mcp-integration' )        => array( 'wc-update-stock', 'wc-update-prices' ),
 			__( 'Taxonomies & menus', 'wordpress-ai-mcp-integration' ) => array( 'create-taxonomy-term', 'assign-post-terms', 'create-menu', 'add-menu-item' ),
-			__( 'SEO & media', 'wordpress-ai-mcp-integration' )        => array( 'rank-math-update', 'yoast-seo-update', 'upload-image', 'update-media-alt' ),
+			__( 'SEO & media', 'wordpress-ai-mcp-integration' )        => array( 'rank-math-update', 'yoast-seo-update', 'upload-image', 'set-featured-image', 'update-media-alt' ),
 		);
 
 		$grouped = array();

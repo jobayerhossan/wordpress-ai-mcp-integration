@@ -127,6 +127,25 @@ final class JH_MCP_Integration_Content {
 		);
 
 		JH_MCP_Integration::add(
+			'set-featured-image',
+			__( 'Set Featured Image', 'wordpress-ai-mcp-integration' ),
+			__( 'Assign an existing Media Library image to an editable post, page or supported custom post type. Read its featured_image_id first; 0 means no current featured image.', 'wordpress-ai-mcp-integration' ),
+			self::schema(
+				array(
+					'post_id'                      => $int,
+					'attachment_id'                => $int,
+					'expected_featured_image_id'   => array(
+						'type'    => 'integer',
+						'minimum' => 0,
+					),
+				),
+				array( 'post_id', 'attachment_id', 'expected_featured_image_id' )
+			),
+			array( __CLASS__, 'set_featured_image' ),
+			false
+		);
+
+		JH_MCP_Integration::add(
 			'update-custom-content',
 			__( 'Update Custom WordPress Content', 'wordpress-ai-mcp-integration' ),
 			__( 'Edit an existing eligible custom post with an exact revision token; cannot change its status or type.', 'wordpress-ai-mcp-integration' ),
@@ -317,6 +336,7 @@ final class JH_MCP_Integration_Content {
 				'excerpt'  => $post->post_excerpt,
 				'content'  => $post->post_content,
 				'url'      => get_permalink( $post ),
+				'featured_image_id' => (int) get_post_thumbnail_id( $post->ID ),
 				'revision' => self::revision( $post ),
 			)
 		);
@@ -354,6 +374,45 @@ final class JH_MCP_Integration_Content {
 				'status'   => 'draft',
 				'revision' => self::revision( $post ),
 				'url'      => get_edit_post_link( $id, 'raw' ),
+			)
+		);
+	}
+
+	/**
+	 * Assign an existing image with object-specific permission and conflict checks.
+	 *
+	 * @param array $input Validated input.
+	 * @return array|WP_Error
+	 */
+	public static function set_featured_image( $input ) {
+		$post = self::permitted_post( $input['post_id'] );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+		if ( ! post_type_supports( $post->post_type, 'thumbnail' ) || in_array( $post->post_status, array( 'trash', 'auto-draft' ), true ) ) {
+			return new WP_Error( 'jh_mcp_thumbnail_unsupported', __( 'This content does not support featured images or is unavailable.', 'wordpress-ai-mcp-integration' ) );
+		}
+		$id = absint( $input['attachment_id'] );
+		$attachment = get_post( $id );
+		if ( ! $attachment || 'attachment' !== $attachment->post_type || 'trash' === $attachment->post_status || ! current_user_can( 'edit_post', $id ) || ! wp_attachment_is_image( $id ) || ! wp_get_attachment_image( $id, 'thumbnail' ) ) {
+			return new WP_Error( 'jh_mcp_thumbnail_invalid', __( 'Choose an accessible image from the Media Library.', 'wordpress-ai-mcp-integration' ) );
+		}
+		$current = (int) get_post_thumbnail_id( $post->ID );
+		if ( $current !== (int) $input['expected_featured_image_id'] ) {
+			return new WP_Error( 'jh_mcp_thumbnail_conflict', __( 'The featured image changed. Read the post again before retrying.', 'wordpress-ai-mcp-integration' ) );
+		}
+		if ( $current !== $id ) {
+			set_post_thumbnail( $post, $id );
+		}
+		if ( $id !== (int) get_post_thumbnail_id( $post->ID ) ) {
+			return new WP_Error( 'jh_mcp_thumbnail_failed', __( 'WordPress could not assign the featured image.', 'wordpress-ai-mcp-integration' ) );
+		}
+		return self::ok(
+			array(
+				'post_id'           => (int) $post->ID,
+				'featured_image_id' => $id,
+				'previous_image_id' => $current,
+				'url'               => wp_get_attachment_url( $id ),
 			)
 		);
 	}

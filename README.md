@@ -2,14 +2,14 @@
 
 A WordPress AI integration project by **Jobayer Hossan** ([jobayerhossan.com](https://jobayerhossan.com)), providing permission-checked WordPress Abilities for AI assistants. Requires WordPress 6.9+ and PHP 7.4+.
 
-The plugin registers 54 scoped abilities through the native WordPress Abilities API. Connect ChatGPT or Claude through the plugin's built-in OAuth-protected MCP endpoint, or use any compatible MCP provider such as the optional official [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
+The plugin registers 55 scoped abilities through the native WordPress Abilities API. Connect ChatGPT or Claude through the plugin's built-in OAuth-protected MCP endpoint, or use any compatible MCP provider such as the optional official [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
 
 ## Abilities
 
 | Module | Abilities |
 | --- | --- |
 | WordPress | `site-info`, `list-content`, `get-content`, `create-draft`, `update-content`, `list-revisions`, `restore-revision`, `check-url`, `content-types`, `search-custom-content`, `get-custom-content`, `create-custom-draft`, `update-custom-content` |
-| Media | `list-media`, `get-media`, `update-media-alt`, `upload-image` |
+| Media | `list-media`, `get-media`, `update-media-alt`, `upload-image`, `set-featured-image` |
 | Elementor | `elementor-document`, `elementor-get-element`, `elementor-update-text`, `elementor-undo`, `elementor-validate-json`, `elementor-export-json`, `elementor-create-document`, `elementor-update-settings`, `elementor-add-element`, `elementor-delete-element`, `elementor-move-element`, `elementor-regenerate-css` |
 | SEO | `rank-math-read`, `rank-math-update`, `rankmath-list-redirects`, `rankmath-check-redirect`, `rankmath-create-redirect`, `rankmath-update-redirect`, `rankmath-delete-redirect`, `rankmath-bulk-import-redirects`, `yoast-seo-read`, `yoast-seo-update` |
 | WooCommerce | `wc-products`, `wc-product`, `wc-update-stock`, `wc-update-prices`, `wc-order-report` |
@@ -18,6 +18,24 @@ The plugin registers 54 scoped abilities through the native WordPress Abilities 
 | Diagnostics | `pagespeed-audit` |
 
 Full names are prefixed with `wordpress-ai-mcp-integration/`. Elementor, WooCommerce, Rank Math and Yoast SEO abilities need the corresponding plugin.
+
+## Content and media workflow
+
+1. Create a draft with `create-draft`.
+2. Upload an image with `upload-image` or select one with `list-media`.
+3. Read `get-content` (or `get-custom-content`) for the current `featured_image_id`, then call `set-featured-image` with `post_id`, `attachment_id` and `expected_featured_image_id`.
+4. List terms using `list-taxonomy-terms` with taxonomy `category`; if needed create one with `create-taxonomy-term`.
+5. Read `get-post-terms` and use its revision with `assign-post-terms`, setting `mode: append` to keep existing categories.
+
+Enable the corresponding write abilities in the plugin settings. These operations never publish a draft.
+
+## Updates from GitHub
+
+Install the versioned plugin ZIP from [Releases](https://github.com/jobayerhossan/wordpress-ai-mcp-integration/releases). Starting with 1.0.2, WordPress discovers stable GitHub releases through its regular plugin update checks (Dashboard > Updates or Plugins). Site administrators may enable WordPress's own automatic updates for this plugin; the plugin never forces automatic installation.
+
+The repository must be public for anonymous update detection and downloads. No access token is stored in WordPress. Only stable releases tagged `vX.Y.Z` with the matching `wordpress-ai-mcp-integration-X.Y.Z.zip` asset are offered; unpublished commits, drafts, prereleases and GitHub source archives are not updates.
+
+To publish a new version, bump the plugin header, version constant and stable tag, commit the changes, then push a matching version tag (e.g. `v1.0.3`). The release workflow lints PHP, builds the installable ZIP and publishes the GitHub release.
 
 ## Rank Math 301 redirects
 
