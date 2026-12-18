@@ -10,7 +10,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 WordPress AI integration maintained by Jobayer Hossan, featuring permission-checked abilities, a built-in MCP endpoint and OAuth. Works with the official MCP Adapter.
 
-== Description ==\n\nMaintained by Jobayer Hossan (https://jobayerhossan.com). Based on the original GPL-licensed BC MCP Abilities project; existing internal ability names and WordPress settings labels remain unchanged for compatibility. Original copyright notice is retained in LICENSE.\n
+== Description ==
+
+Maintained by Jobayer Hossan (https://jobayerhossan.com). Based on the original GPL-licensed BC MCP Abilities project; existing internal ability names and WordPress settings labels remain unchanged for compatibility. Original copyright notice is retained in LICENSE.\n
 
 WordPress AI MCP Integration lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 54 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
 
