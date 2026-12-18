@@ -4,7 +4,7 @@ Tags: mcp, abilities, ai, automation
 Requires at least: 6.9
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ WordPress AI integration maintained by Jobayer Hossan, featuring permission-chec
 Maintained by Jobayer Hossan (https://jobayerhossan.com).
 
 
-WordPress AI MCP Integration lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 55 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
+WordPress AI MCP Integration lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 58 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
 
 AI assistants reach these actions through MCP (Model Context Protocol). Connect ChatGPT or Claude through the plugin's built-in MCP endpoint and WordPress sign-in, or use a compatible MCP provider such as the official MCP Adapter. The abilities also work through the WordPress Abilities API without any AI assistant connected.
 
@@ -111,6 +111,11 @@ Go to Settings > WordPress AI MCP Integration > Connections and revoke the conne
 It turns off the built-in ChatGPT and Claude connections. Actions remain available through the WordPress Abilities REST API and the official MCP Adapter to users who authenticate another way, such as with an Application Password. To restrict every route, hide read-only actions or leave editing actions disabled.
 
 == Changelog ==
+
+= 1.0.3 =
+* Add separately permission-controlled publish, unpublish and schedule actions for WordPress posts and pages.
+* Require native publishing capabilities and a fresh revision; scheduled dates require an explicit timezone offset.
+* Verify the resulting publication status and expose publication dates in content responses.
 
 = 1.0.2 =
 * Assign an existing Media Library image as a featured image with permission and current-image checks.

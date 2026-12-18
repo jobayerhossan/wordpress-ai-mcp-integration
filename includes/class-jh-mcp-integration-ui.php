@@ -39,6 +39,9 @@ final class JH_MCP_Integration_UI {
 	private static function write_ability_label( $slug ) {
 		$labels = array(
 			'create-draft'              => __( 'Create a draft', 'wordpress-ai-mcp-integration' ),
+			'publish-content'           => __( 'Publish posts or pages', 'wordpress-ai-mcp-integration' ),
+			'unpublish-content'         => __( 'Unpublish posts or pages', 'wordpress-ai-mcp-integration' ),
+			'schedule-content'          => __( 'Schedule publication', 'wordpress-ai-mcp-integration' ),
 			'update-content'            => __( 'Edit a post or page', 'wordpress-ai-mcp-integration' ),
 			'restore-revision'          => __( 'Restore an earlier version', 'wordpress-ai-mcp-integration' ),
 			'elementor-update-text'     => __( 'Edit Elementor text', 'wordpress-ai-mcp-integration' ),
@@ -431,7 +434,7 @@ final class JH_MCP_Integration_UI {
 		$server_on = JH_MCP_Integration_Server::enabled();
 		$oauth_on  = JH_MCP_Integration_OAuth::enabled();
 		$groups    = array(
-			__( 'Content & posts', 'wordpress-ai-mcp-integration' )    => array( 'create-draft', 'update-content', 'restore-revision', 'create-custom-draft', 'update-custom-content' ),
+			__( 'Content & posts', 'wordpress-ai-mcp-integration' )    => array( 'create-draft', 'update-content', 'publish-content', 'unpublish-content', 'schedule-content', 'restore-revision', 'create-custom-draft', 'update-custom-content' ),
 			__( 'Elementor', 'wordpress-ai-mcp-integration' )          => array( 'elementor-update-text', 'elementor-undo', 'elementor-create-document', 'elementor-update-settings', 'elementor-add-element', 'elementor-delete-element', 'elementor-move-element', 'elementor-regenerate-css' ),
 			__( 'WooCommerce', 'wordpress-ai-mcp-integration' )        => array( 'wc-update-stock', 'wc-update-prices' ),
 			__( 'Taxonomies & menus', 'wordpress-ai-mcp-integration' ) => array( 'create-taxonomy-term', 'assign-post-terms', 'create-menu', 'add-menu-item' ),

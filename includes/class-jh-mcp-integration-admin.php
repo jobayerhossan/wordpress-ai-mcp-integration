@@ -30,6 +30,9 @@ final class JH_MCP_Integration_Admin {
 		return array(
 			'create-draft'                   => __( 'Create WordPress post and page drafts', 'wordpress-ai-mcp-integration' ),
 			'update-content'                 => __( 'Update posts and pages without overwriting newer changes', 'wordpress-ai-mcp-integration' ),
+			'publish-content'                => __( 'Publish approved posts and pages immediately', 'wordpress-ai-mcp-integration' ),
+			'unpublish-content'              => __( 'Return published or scheduled posts and pages to draft', 'wordpress-ai-mcp-integration' ),
+			'schedule-content'               => __( 'Schedule approved posts and pages for future publication', 'wordpress-ai-mcp-integration' ),
 			'restore-revision'               => __( 'Restore an earlier version of a post or page', 'wordpress-ai-mcp-integration' ),
 			'elementor-update-text'          => __( 'Edit text in supported Elementor widgets with an undo option', 'wordpress-ai-mcp-integration' ),
 			'elementor-undo'                 => __( 'Undo the last recorded Elementor text update', 'wordpress-ai-mcp-integration' ),

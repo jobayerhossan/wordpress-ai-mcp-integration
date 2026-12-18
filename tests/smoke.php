@@ -36,6 +36,9 @@ $read_abilities = array(
 
 $write_abilities = array(
 	'create-draft',
+	'publish-content',
+	'unpublish-content',
+	'schedule-content',
 	'update-content',
 	'restore-revision',
 	'update-media-alt',

@@ -2,13 +2,13 @@
 
 A WordPress AI integration project by **Jobayer Hossan** ([jobayerhossan.com](https://jobayerhossan.com)), providing permission-checked WordPress Abilities for AI assistants. Requires WordPress 6.9+ and PHP 7.4+.
 
-The plugin registers 55 scoped abilities through the native WordPress Abilities API. Connect ChatGPT or Claude through the plugin's built-in OAuth-protected MCP endpoint, or use any compatible MCP provider such as the optional official [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
+The plugin registers 58 scoped abilities through the native WordPress Abilities API. Connect ChatGPT or Claude through the plugin's built-in OAuth-protected MCP endpoint, or use any compatible MCP provider such as the optional official [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
 
 ## Abilities
 
 | Module | Abilities |
 | --- | --- |
-| WordPress | `site-info`, `list-content`, `get-content`, `create-draft`, `update-content`, `list-revisions`, `restore-revision`, `check-url`, `content-types`, `search-custom-content`, `get-custom-content`, `create-custom-draft`, `update-custom-content` |
+| WordPress | `site-info`, `list-content`, `get-content`, `create-draft`, `update-content`, `publish-content`, `unpublish-content`, `schedule-content`, `list-revisions`, `restore-revision`, `check-url`, `content-types`, `search-custom-content`, `get-custom-content`, `create-custom-draft`, `update-custom-content` |
 | Media | `list-media`, `get-media`, `update-media-alt`, `upload-image`, `set-featured-image` |
 | Elementor | `elementor-document`, `elementor-get-element`, `elementor-update-text`, `elementor-undo`, `elementor-validate-json`, `elementor-export-json`, `elementor-create-document`, `elementor-update-settings`, `elementor-add-element`, `elementor-delete-element`, `elementor-move-element`, `elementor-regenerate-css` |
 | SEO | `rank-math-read`, `rank-math-update`, `rankmath-list-redirects`, `rankmath-check-redirect`, `rankmath-create-redirect`, `rankmath-update-redirect`, `rankmath-delete-redirect`, `rankmath-bulk-import-redirects`, `yoast-seo-read`, `yoast-seo-update` |
@@ -28,6 +28,10 @@ Full names are prefixed with `wordpress-ai-mcp-integration/`. Elementor, WooComm
 5. Read `get-post-terms` and use its revision with `assign-post-terms`, setting `mode: append` to keep existing categories.
 
 Enable the corresponding write abilities in the plugin settings. These operations never publish a draft.
+
+## Controlled publication
+
+Enable `publish-content`, `unpublish-content` and/or `schedule-content` separately in Abilities & permissions. Each is disabled by default and supports ordinary WordPress posts and pages. Read `get-content` for the current revision before requesting explicit approval for a status change. Pass `post_id` and `expected_revision`; for scheduling also supply `publish_at` in ISO 8601 format with an explicit offset (e.g. `2027-01-15T10:00:00+06:00`). Scheduling requires a time at least two minutes in the future and uses WordPress's native scheduled publication mechanism (WP-Cron must run). Unpublishing a scheduled item cancels its publication and returns it to draft. Draft creation still never publishes automatically. Native post/page publishing and editing capabilities are required.
 
 ## Updates from GitHub
 

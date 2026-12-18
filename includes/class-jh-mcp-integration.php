@@ -278,6 +278,40 @@ final class JH_MCP_Integration {
 			'update_content',
 			false
 		);
+		$status_fields = array(
+			'post_id'           => $integer,
+			'expected_revision' => array( 'type' => 'string', 'pattern' => '^[a-f0-9]{64}$' ),
+		);
+		self::add(
+			'publish-content',
+			'Publish Post or Page',
+			'Publish an existing draft, pending or scheduled post or page immediately. Read get-content and obtain explicit approval first. Does not create or edit body content.',
+			self::schema( $status_fields, array( 'post_id', 'expected_revision' ) ),
+			'publish_content',
+			false
+		);
+		self::add(
+			'unpublish-content',
+			'Unpublish Post or Page',
+			'Return a published or scheduled post or page to draft, cancelling any scheduled publication. Read get-content and obtain explicit approval first.',
+			self::schema( $status_fields, array( 'post_id', 'expected_revision' ) ),
+			'unpublish_content',
+			false
+		);
+		self::add(
+			'schedule-content',
+			'Schedule Post or Page',
+			'Schedule a draft, pending or already scheduled post or page. Read get-content and obtain explicit approval for the date and time first. Supply an ISO 8601 timestamp with explicit UTC offset or Z, at least two minutes in the future.',
+			self::schema(
+				array_merge(
+					$status_fields,
+					array( 'publish_at' => array( 'type' => 'string', 'maxLength' => 25, 'pattern' => '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$' ) )
+				),
+				array( 'post_id', 'expected_revision', 'publish_at' )
+			),
+			'schedule_content',
+			false
+		);
 		self::add( 'list-revisions', 'List Post Revisions', 'List recent content revisions for a post or page.', self::schema( array( 'post_id' => $integer ), array( 'post_id' ) ), 'list_revisions' );
 		self::add(
 			'restore-revision',
@@ -376,7 +410,7 @@ final class JH_MCP_Integration {
 	 * @return string
 	 */
 	private static function revision( $post ) {
-		return hash( 'sha256', $post->post_modified_gmt . '|' . $post->post_title . '|' . $post->post_content . '|' . $post->post_excerpt . '|' . $post->post_status );
+		return hash( 'sha256', $post->post_modified_gmt . '|' . $post->post_title . '|' . $post->post_content . '|' . $post->post_excerpt . '|' . $post->post_status . '|' . $post->post_date . '|' . $post->post_date_gmt );
 	}
 
 	/**
@@ -396,6 +430,8 @@ final class JH_MCP_Integration {
 			'revision'  => self::revision( $post ),
 			'url'       => get_permalink( $post ),
 			'featured_image_id' => (int) get_post_thumbnail_id( $post->ID ),
+			'publication_date_local' => $post->post_date,
+			'publication_date_gmt' => $post->post_date_gmt,
 		);
 	}
 
@@ -523,6 +559,95 @@ final class JH_MCP_Integration {
 		}
 		$id = wp_update_post( wp_slash( $updates ), true );
 		return is_wp_error( $id ) ? $id : self::ok( self::post_data( get_post( $id ) ) );
+	}
+
+	/**
+	 * Publish a draft, pending or scheduled post or page now.
+	 *
+	 * @param array $input Validated input.
+	 * @return array|WP_Error
+	 */
+	public static function publish_content( $input ) {
+		return self::change_publication( $input, 'publish' );
+	}
+
+	/**
+	 * Return a published or scheduled item to draft.
+	 *
+	 * @param array $input Validated input.
+	 * @return array|WP_Error
+	 */
+	public static function unpublish_content( $input ) {
+		return self::change_publication( $input, 'draft' );
+	}
+
+	/**
+	 * Schedule publication using the native WordPress future-post workflow.
+	 *
+	 * @param array $input Validated input.
+	 * @return array|WP_Error
+	 */
+	public static function schedule_content( $input ) {
+		return self::change_publication( $input, 'future' );
+	}
+
+	/**
+	 * Apply a narrowly scoped status transition with native capabilities.
+	 *
+	 * @param array  $input Validated input.
+	 * @param string $target Target WordPress status.
+	 * @return array|WP_Error
+	 */
+	private static function change_publication( $input, $target ) {
+		$post = self::permitted_post( $input['post_id'] );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+		$type = get_post_type_object( $post->post_type );
+		if ( ! $type || ! current_user_can( $type->cap->publish_posts ) ) {
+			return new WP_Error( 'jh_mcp_publish_forbidden', __( 'Publishing permission is required for this content type.', 'wordpress-ai-mcp-integration' ) );
+		}
+		if ( ! hash_equals( self::revision( $post ), (string) $input['expected_revision'] ) ) {
+			return new WP_Error( 'jh_mcp_revision_conflict', __( 'Content or publication date changed. Fetch a fresh revision before retrying.', 'wordpress-ai-mcp-integration' ) );
+		}
+		$allowed = 'draft' === $target ? array( 'publish', 'future' ) : array( 'draft', 'pending', 'future' );
+		if ( ! in_array( $post->post_status, $allowed, true ) ) {
+			return new WP_Error( 'jh_mcp_status_transition', __( 'This status transition is not allowed.', 'wordpress-ai-mcp-integration' ) );
+		}
+
+		$updates = array(
+			'ID'          => $post->ID,
+			'post_status' => $target,
+		);
+		if ( 'future' === $target ) {
+			$raw = (string) ( $input['publish_at'] ?? '' );
+			if ( ! preg_match( '/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$/D', $raw ) ) {
+				return new WP_Error( 'jh_mcp_schedule_date', __( 'Supply an ISO 8601 date and time with an explicit timezone offset.', 'wordpress-ai-mcp-integration' ) );
+			}
+			$normalized = 'Z' === substr( $raw, -1 ) ? substr( $raw, 0, -1 ) . '+00:00' : $raw;
+			$when = DateTimeImmutable::createFromFormat( '!Y-m-d\TH:i:sP', $normalized );
+			$errors = DateTimeImmutable::getLastErrors();
+			if ( ! $when || ( $errors && ( $errors['warning_count'] || $errors['error_count'] ) ) || $when->format( 'Y-m-d\TH:i:sP' ) !== $normalized || abs( $when->getOffset() ) > 14 * HOUR_IN_SECONDS || $when->getTimestamp() < time() + 120 || (int) $when->format( 'Y' ) > 9998 ) {
+				return new WP_Error( 'jh_mcp_schedule_date', __( 'Choose a valid publication time at least two minutes in the future.', 'wordpress-ai-mcp-integration' ) );
+			}
+			$updates['post_date'] = $when->setTimezone( wp_timezone() )->format( 'Y-m-d H:i:s' );
+			$updates['post_date_gmt'] = $when->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+			$updates['edit_date'] = true;
+		} elseif ( 'publish' === $target ) {
+			$updates['post_date'] = current_time( 'mysql' );
+			$updates['post_date_gmt'] = current_time( 'mysql', true );
+			$updates['edit_date'] = true;
+		}
+
+		$id = wp_update_post( $updates, true );
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		$fresh = get_post( $id );
+		if ( ! $fresh || $fresh->post_status !== $target || ( 'future' === $target && $fresh->post_date_gmt !== $updates['post_date_gmt'] ) ) {
+			return new WP_Error( 'jh_mcp_publication_mismatch', __( 'WordPress did not save the requested publication state. Read the content again before retrying.', 'wordpress-ai-mcp-integration' ) );
+		}
+		return self::ok( self::post_data( $fresh ) );
 	}
 
 	/**

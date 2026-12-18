@@ -3,7 +3,7 @@
  * Plugin Name: WordPress AI MCP Integration
  * Plugin URI: https://github.com/jobayerhossan/wordpress-ai-mcp-integration
  * Description: Independent, permission-checked WordPress Abilities for AI agents. Optional MCP Adapter integration.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Update URI: https://github.com/jobayerhossan/wordpress-ai-mcp-integration
  * Author: Jobayer Hossan
  * Author URI: https://jobayerhossan.com
@@ -16,7 +16,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-define( 'JH_MCP_INTEGRATION_VERSION', '1.0.2' );
+define( 'JH_MCP_INTEGRATION_VERSION', '1.0.3' );
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-jh-mcp-integration-updates.php';
 JH_MCP_Integration_Updates::init( __FILE__ );
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-jh-mcp-integration-admin.php';

@@ -37,6 +37,7 @@ jobs:
           npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/admin-dashboard-smoke.php
           npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/taxonomy-menu-smoke.php
           npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/media-release-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/publication-smoke.php
           npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/activity-security-smoke.php
           npx --yes @wordpress/env run cli wp option update jh_mcp_abilities_disabled_reads '["list-taxonomies"]' --format=json
           npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/read-disabled-smoke.php
