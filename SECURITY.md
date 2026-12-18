@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please do not report security issues in public GitHub issues. Use **Report a vulnerability** on this repository's Security tab to send a private report to BitwiseCode. Include the affected version, steps to reproduce and the impact you observed. We aim to acknowledge reports within five working days.
+Please do not report security issues in public GitHub issues. Use **Report a vulnerability** on this repository's Security tab to send a private report to Jobayer Hossan. Include the affected version, steps to reproduce and the impact you observed. We aim to acknowledge reports within five working days.
 
 ## Supported versions
 

@@ -1,5 +1,5 @@
-=== BC MCP Abilities ===
-Contributors: bitwisecode
+=== WordPress AI MCP Integration ===
+Contributors: jobayerhossan
 Tags: mcp, abilities, ai, automation
 Requires at least: 6.9
 Requires PHP: 7.4
@@ -8,11 +8,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Permission-checked WordPress Abilities for AI agents, with an optional built-in MCP endpoint and OAuth. Works with the official MCP Adapter.
+WordPress AI integration maintained by Jobayer Hossan, featuring permission-checked abilities, a built-in MCP endpoint and OAuth. Works with the official MCP Adapter.
 
-== Description ==
+== Description ==\n\nMaintained by Jobayer Hossan (https://jobayerhossan.com). Based on the original GPL-licensed BC MCP Abilities project; existing internal ability names and WordPress settings labels remain unchanged for compatibility. Original copyright notice is retained in LICENSE.\n
 
-BC MCP Abilities lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 54 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
+WordPress AI MCP Integration lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 54 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
 
 AI assistants reach these actions through MCP (Model Context Protocol). Connect ChatGPT or Claude through the plugin's built-in MCP endpoint and WordPress sign-in, or use a compatible MCP provider such as the official MCP Adapter. The abilities also work through the WordPress Abilities API without any AI assistant connected.
 
@@ -37,7 +37,7 @@ When the Rank Math Redirections module is active, administrators can use six add
 
 == Privacy & External Services ==
 
-BC MCP Abilities does not send website data to a central BitwiseCode service or use analytics trackers. Its MCP endpoint runs on the installed WordPress site. The external services listed below are optional, and installing or activating the plugin does not automatically transmit data to them.
+This plugin does not send website data to a central service operated by Jobayer Hossan or BitwiseCode or use analytics trackers. Its MCP endpoint runs on the installed WordPress site. The external services listed below are optional, and installing or activating the plugin does not automatically transmit data to them.
 
 = Google PageSpeed Insights (Google) =
 
@@ -47,11 +47,11 @@ Provider: Google. API terms: https://developers.google.com/terms . Privacy polic
 
 = Optional AI assistants: ChatGPT and Claude =
 
-BC MCP Abilities does not require ChatGPT or Claude to be installed or connected. If a site administrator chooses to connect a supported third-party AI assistant, the assistant accesses this WordPress site's MCP endpoint using an authorized user account. The site sends responses to requested tools, which may include WordPress posts, pages, SEO information, product information or other information that the user is authorized to access. If editing permissions are explicitly enabled, the assistant may also send requested changes to WordPress. The external client may process the submitted prompts, tool inputs and returned information under that provider's policies. Connection requests and data transfers occur only when the external client is used; simply installing BC MCP Abilities does not send data to those providers.
+The plugin does not require ChatGPT or Claude to be installed or connected. If a site administrator chooses to connect a supported third-party AI assistant, the assistant accesses this WordPress site's MCP endpoint using an authorized user account. The site sends responses to requested tools, which may include WordPress posts, pages, SEO information, product information or other information that the user is authorized to access. If editing permissions are explicitly enabled, the assistant may also send requested changes to WordPress. The external client may process the submitted prompts, tool inputs and returned information under that provider's policies. Connection requests and data transfers occur only when the external client is used; simply installing The plugin does not send data to those providers.
 
 ChatGPT is provided by OpenAI. Terms: https://openai.com/policies/terms-of-use/ . Privacy: https://openai.com/policies/privacy-policy/ .
 
-Claude is provided by Anthropic. Consumer terms: https://www.anthropic.com/legal/consumer-terms . Privacy policy: https://www.anthropic.com/legal/privacy . Claude custom remote connectors and ChatGPT can use the same BC MCP Abilities OAuth endpoint when enabled, without installing MCP Adapter.
+Claude is provided by Anthropic. Consumer terms: https://www.anthropic.com/legal/consumer-terms . Privacy policy: https://www.anthropic.com/legal/privacy . Claude custom remote connectors and ChatGPT can use the same plugin's OAuth endpoint when enabled, without installing MCP Adapter.
 
 = Optional image import from user-selected websites =
 

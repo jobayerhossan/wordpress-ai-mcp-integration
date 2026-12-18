@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name: BC MCP Abilities
- * Plugin URI: https://github.com/bitwisecode/bc-mcp-abilities
+ * Plugin Name: WordPress AI MCP Integration
+ * Plugin URI: https://github.com/jobayerhossan/wordpress-ai-mcp-integration
  * Description: Independent, permission-checked WordPress Abilities for AI agents. Optional MCP Adapter integration.
  * Version: 1.0.0
- * Author: BitwiseCode
- * Author URI: https://bitwisecode.com
+ * Author: Jobayer Hossan
+ * Author URI: https://jobayerhossan.com
  * License: GPLv2 or later
  * Text Domain: bc-mcp-abilities
  * Requires at least: 6.9

@@ -1,10 +1,10 @@
-# BC MCP Abilities
+# WordPress AI MCP Integration
 
-Permission-checked WordPress Abilities for AI assistants, by **BitwiseCode**. Requires WordPress 6.9+ and PHP 7.4+.
+A WordPress AI integration project by **Jobayer Hossan** ([jobayerhossan.com](https://jobayerhossan.com)), providing permission-checked WordPress Abilities for AI assistants. Requires WordPress 6.9+ and PHP 7.4+.
 
 The plugin registers 54 scoped abilities through the native WordPress Abilities API. Connect ChatGPT or Claude through the plugin's built-in OAuth-protected MCP endpoint, or use any compatible MCP provider such as the optional official [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
 
-## Abilities
+This repository is a separately maintained copy of the original [BC MCP Abilities](https://github.com/bitwisecode/bc-mcp-abilities) project. The existing `bc-mcp-abilities` technical identifiers are intentionally retained for compatibility; the plugin has not yet undergone a full code-level rebrand.\n\n## Abilities
 
 | Module | Abilities |
 | --- | --- |
@@ -61,4 +61,4 @@ GitHub Actions runs PHP lint (7.4–8.4), WordPress Coding Standards, Plugin Che
 
 See [SECURITY.md](SECURITY.md) for security details and how to report a vulnerability.
 
-License: GPL-2.0-or-later. Copyright 2026 BitwiseCode.
+Maintained by **Jobayer Hossan**. License: GPL-2.0-or-later. Original copyright and attribution retained in [LICENSE](LICENSE).

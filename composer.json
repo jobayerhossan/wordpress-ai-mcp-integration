@@ -1,6 +1,6 @@
 {
-  "name": "bitwisecode/bc-mcp-abilities",
-  "description": "Independent WordPress Abilities for compatible AI and MCP clients",
+  "name": "jobayerhossan/wordpress-ai-mcp-integration",
+  "description": "Secure WordPress AI integration with ChatGPT and Claude via MCP, maintained by Jobayer Hossan",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
   "require": {
