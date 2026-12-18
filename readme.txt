@@ -4,7 +4,7 @@ Tags: mcp, abilities, ai, automation
 Requires at least: 6.9
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,11 @@ Go to Settings > WordPress AI MCP Integration > Connections and revoke the conne
 It turns off the built-in ChatGPT and Claude connections. Actions remain available through the WordPress Abilities REST API and the official MCP Adapter to users who authenticate another way, such as with an Application Password. To restrict every route, hide read-only actions or leave editing actions disabled.
 
 == Changelog ==
+
+= 1.0.4 =
+* Add a manual Check for updates action to the Plugins screen and the plugin settings overview.
+* Display installed version and explicit update-check results, including connection or release errors.
+* Refresh only this plugin's update entry; installation continues to use native WordPress controls.
 
 = 1.0.3 =
 * Add separately permission-controlled publish, unpublish and schedule actions for WordPress posts and pages.

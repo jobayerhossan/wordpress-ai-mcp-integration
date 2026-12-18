@@ -35,7 +35,7 @@ Enable `publish-content`, `unpublish-content` and/or `schedule-content` separate
 
 ## Updates from GitHub
 
-Install the versioned plugin ZIP from [Releases](https://github.com/jobayerhossan/wordpress-ai-mcp-integration/releases). Starting with 1.0.2, WordPress discovers stable GitHub releases through its regular plugin update checks (Dashboard > Updates or Plugins). Site administrators may enable WordPress's own automatic updates for this plugin; the plugin never forces automatic installation.
+Install the versioned plugin ZIP from [Releases](https://github.com/jobayerhossan/wordpress-ai-mcp-integration/releases). Starting with 1.0.2, WordPress discovers stable GitHub releases through its regular plugin update checks (Dashboard > Updates or Plugins). Site administrators may enable WordPress's own automatic updates for this plugin; the plugin never forces automatic installation. From 1.0.4, use **Check for updates** in the installed plugin row or the settings Overview to refresh this plugin immediately and see a success, current-version or error notice.
 
 The repository must be public for anonymous update detection and downloads. No access token is stored in WordPress. Only stable releases tagged `vX.Y.Z` with the matching `wordpress-ai-mcp-integration-X.Y.Z.zip` asset are offered; unpublished commits, drafts, prereleases and GitHub source archives are not updates.
 

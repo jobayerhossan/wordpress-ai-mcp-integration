@@ -452,10 +452,10 @@ final class JH_MCP_Integration_UI {
 		?>
 		<div class="wrap jh-mcp-admin" id="jh-mcp-admin">
 			<div class="jh-hero">
-				<div class="jh-hero-brand"><div class="jh-brand-mark" aria-hidden="true">BC</div><span><?php esc_html_e( 'by Jobayer Hossan', 'wordpress-ai-mcp-integration' ); ?></span></div>
+				<div class="jh-hero-brand"><div class="jh-brand-mark" aria-hidden="true">JH</div><span><?php esc_html_e( 'by Jobayer Hossan', 'wordpress-ai-mcp-integration' ); ?></span></div>
 				<div class="jh-hero-row">
 					<div><h1><?php esc_html_e( 'MCP Abilities', 'wordpress-ai-mcp-integration' ); ?></h1><p><?php esc_html_e( 'Manage AI connections, permissions, and activity for your WordPress website.', 'wordpress-ai-mcp-integration' ); ?></p></div>
-					<div class="jh-hero-version"><span><?php esc_html_e( 'WordPress integration', 'wordpress-ai-mcp-integration' ); ?></span></div>
+					<div class="jh-hero-version"><span><?php echo esc_html( 'v' . JH_MCP_INTEGRATION_VERSION ); ?></span></div>
 				</div>
 			</div>
 			<div class="jh-layout">
@@ -491,6 +491,14 @@ final class JH_MCP_Integration_UI {
 								<button type="button" class="button button-primary" data-jh-goto="abilities"><?php esc_html_e( 'Manage abilities', 'wordpress-ai-mcp-integration' ); ?></button>
 							</div>
 						</div>
+						<?php if ( current_user_can( 'update_plugins' ) ) : ?>
+							<div class="jh-card">
+								<div class="jh-card-title"><h3><?php esc_html_e( 'Plugin updates', 'wordpress-ai-mcp-integration' ); ?></h3><p><?php esc_html_e( 'Check GitHub for a new stable release without waiting for the automatic WordPress update check.', 'wordpress-ai-mcp-integration' ); ?></p></div>
+								<div class="jh-overview-row"><span><?php esc_html_e( 'Installed version', 'wordpress-ai-mcp-integration' ); ?></span><strong><?php echo esc_html( JH_MCP_INTEGRATION_VERSION ); ?></strong></div>
+								<a class="button button-secondary" href="<?php echo esc_url( JH_MCP_Integration_Updates::check_url( 'settings' ) ); ?>"><?php esc_html_e( 'Check for updates', 'wordpress-ai-mcp-integration' ); ?></a>
+								<a class="button button-secondary" href="<?php echo esc_url( is_multisite() ? network_admin_url( 'plugins.php' ) : admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'View installed plugins', 'wordpress-ai-mcp-integration' ); ?></a>
+							</div>
+						<?php endif; ?>
 						<div class="jh-alert"><span class="dashicons dashicons-info" aria-hidden="true"></span><p><?php esc_html_e( 'For security, enable only the actions you need. Connected assistants can make changes to your website when you grant editing access.', 'wordpress-ai-mcp-integration' ); ?></p></div>
 					</section>
 					<section class="jh-tab-panel" id="jh-panel-connections" role="tabpanel" aria-labelledby="jh-tab-connections"><?php self::connections(); ?></section>

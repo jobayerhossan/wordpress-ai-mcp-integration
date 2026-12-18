@@ -68,10 +68,35 @@ add_filter( 'pre_http_request', $mock, 10, 3 );
 $installed = array( 'Version' => JH_MCP_INTEGRATION_VERSION );
 $update = JH_MCP_Integration_Updates::check( false, $installed );
 $assert( '9.0.0' === $update['version'] && $release['assets'][0]['browser_download_url'] === $update['package'], 'Stable release detection failed.' );
+$cached = get_site_transient( 'update_plugins' );
+$unrelated = (object) array( 'new_version' => '99.0.0' );
+set_site_transient( 'update_plugins', (object) array( 'last_checked' => 123, 'response' => array( 'unrelated/unrelated.php' => $unrelated ), 'checked' => array( 'unrelated/unrelated.php' => '1.0.0' ), 'no_update' => array() ) );
+JH_MCP_Integration_Updates::cache_release( $update );
+$manual = get_site_transient( 'update_plugins' );
+$own = JH_MCP_Integration_Updates::BASENAME;
+$assert( '9.0.0' === $manual->response[ $own ]->new_version && $own === $manual->response[ $own ]->plugin, 'Manual update did not populate native update entry.' );
+$assert( '99.0.0' === $manual->response['unrelated/unrelated.php']->new_version && 123 === $manual->last_checked, 'Manual update changed unrelated update data.' );
+$current = $update;
+$current['version'] = JH_MCP_INTEGRATION_VERSION;
+JH_MCP_Integration_Updates::cache_release( $current );
+$manual = get_site_transient( 'update_plugins' );
+$assert( ! isset( $manual->response[ $own ] ) && JH_MCP_INTEGRATION_VERSION === $manual->no_update[ $own ]->new_version, 'Current version must be recorded without an available update.' );
+if ( false === $cached ) {
+	delete_site_transient( 'update_plugins' );
+} else {
+	set_site_transient( 'update_plugins', $cached );
+}
+wp_set_current_user( $admins[0]->ID );
+$links = JH_MCP_Integration_Updates::action_link( array() );
+$assert( isset( $links['jh_mcp_update'] ) && false !== strpos( $links['jh_mcp_update'], '_wpnonce=' ), 'Admin manual check link must have nonce.' );
+wp_set_current_user( 0 );
+$assert( array() === JH_MCP_Integration_Updates::action_link( array() ), 'Anonymous update link must be hidden.' );
+wp_set_current_user( $old_user );
 $release['prerelease'] = true;
 $assert( false === JH_MCP_Integration_Updates::check( false, $installed ), 'Prerelease must not be offered.' );
 $release['prerelease'] = false;
 $release['assets'][0]['browser_download_url'] = 'https://example.com/untrusted.zip';
 $assert( false === JH_MCP_Integration_Updates::check( false, $installed ), 'Untrusted asset URL must be denied.' );
+$assert( is_wp_error( JH_MCP_Integration_Updates::fetch_latest() ), 'Manual check should report invalid package as an error, not up to date.' );
 remove_filter( 'pre_http_request', $mock, 10 );
 WP_CLI::success( 'Featured image, category append and GitHub update checks passed.' );
