@@ -2,7 +2,7 @@
 /**
  * Guarded Rank Math redirection management for native WordPress Abilities.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Administrator-gated Rank Math redirection tools for WordPress Abilities.
  */
-final class BC_MCP_Abilities_Rank_Math_Redirects {
+final class JH_MCP_Integration_Rank_Math_Redirects {
 
 	/**
 	 * Build strict JSON object schema.
@@ -48,10 +48,10 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 	 */
 	private static function available() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return new WP_Error( 'bc_mcp_redirect_forbidden', 'Administrator permission is required.' );
+			return new WP_Error( 'jh_mcp_redirect_forbidden', 'Administrator permission is required.' );
 		}
 		if ( ! class_exists( '\RankMath\Redirections\DB' ) || ! class_exists( '\RankMath\Redirections\Redirection' ) ) {
-			return new WP_Error( 'bc_mcp_redirect_unavailable', 'Activate the Rank Math Redirections module before using this ability.' );
+			return new WP_Error( 'jh_mcp_redirect_unavailable', 'Activate the Rank Math Redirections module before using this ability.' );
 		}
 		return true;
 	}
@@ -86,8 +86,8 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 		$definitions = array(
 			array(
 				'rankmath-list-redirects',
-				__( 'List Rank Math Redirects', 'bc-mcp-abilities' ),
-				__( 'Read the existing redirects, their sources, destinations, statuses and revision tokens.', 'bc-mcp-abilities' ),
+				__( 'List Rank Math Redirects', 'wordpress-ai-mcp-integration' ),
+				__( 'Read the existing redirects, their sources, destinations, statuses and revision tokens.', 'wordpress-ai-mcp-integration' ),
 				self::schema(
 					array(
 						'page'     => $id,
@@ -101,11 +101,11 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 				'list_redirects',
 				true,
 			),
-			array( 'rankmath-check-redirect', __( 'Check Rank Math Redirect', 'bc-mcp-abilities' ), __( 'Find any existing redirect whose exact source matches the supplied legacy path.', 'bc-mcp-abilities' ), self::schema( array( 'source' => $str ), array( 'source' ) ), 'check_redirect', true ),
+			array( 'rankmath-check-redirect', __( 'Check Rank Math Redirect', 'wordpress-ai-mcp-integration' ), __( 'Find any existing redirect whose exact source matches the supplied legacy path.', 'wordpress-ai-mcp-integration' ), self::schema( array( 'source' => $str ), array( 'source' ) ), 'check_redirect', true ),
 			array(
 				'rankmath-create-redirect',
-				__( 'Create Rank Math 301 Redirect', 'bc-mcp-abilities' ),
-				__( 'Create a single exact 301 redirect without replacing an existing source.', 'bc-mcp-abilities' ),
+				__( 'Create Rank Math 301 Redirect', 'wordpress-ai-mcp-integration' ),
+				__( 'Create a single exact 301 redirect without replacing an existing source.', 'wordpress-ai-mcp-integration' ),
 				self::schema(
 					array(
 						'source'      => $str,
@@ -118,8 +118,8 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			),
 			array(
 				'rankmath-update-redirect',
-				__( 'Update Rank Math Redirect', 'bc-mcp-abilities' ),
-				__( 'Update a redirect destination using its current revision token, preserving its sources.', 'bc-mcp-abilities' ),
+				__( 'Update Rank Math Redirect', 'wordpress-ai-mcp-integration' ),
+				__( 'Update a redirect destination using its current revision token, preserving its sources.', 'wordpress-ai-mcp-integration' ),
 				self::schema(
 					array(
 						'id'                => $id,
@@ -133,8 +133,8 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			),
 			array(
 				'rankmath-delete-redirect',
-				__( 'Delete Rank Math Redirect', 'bc-mcp-abilities' ),
-				__( 'Permanently delete one redirect by ID with revision protection.', 'bc-mcp-abilities' ),
+				__( 'Delete Rank Math Redirect', 'wordpress-ai-mcp-integration' ),
+				__( 'Permanently delete one redirect by ID with revision protection.', 'wordpress-ai-mcp-integration' ),
 				self::schema(
 					array(
 						'id'                => $id,
@@ -147,8 +147,8 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			),
 			array(
 				'rankmath-bulk-import-redirects',
-				__( 'Bulk Import Rank Math 301 Redirects', 'bc-mcp-abilities' ),
-				__( 'Preview up to 50 exact redirects, detect duplicate/conflicting sources and optionally import only new rules.', 'bc-mcp-abilities' ),
+				__( 'Bulk Import Rank Math 301 Redirects', 'wordpress-ai-mcp-integration' ),
+				__( 'Preview up to 50 exact redirects, detect duplicate/conflicting sources and optionally import only new rules.', 'wordpress-ai-mcp-integration' ),
 				self::schema(
 					array(
 						'rules'                       => array(
@@ -167,7 +167,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			),
 		);
 		foreach ( $definitions as $def ) {
-			BC_MCP_Abilities::add( $def[0], $def[1], $def[2], $def[3], array( __CLASS__, $def[4] ), $def[5] );
+			JH_MCP_Integration::add( $def[0], $def[1], $def[2], $def[3], array( __CLASS__, $def[4] ), $def[5] );
 		}
 	}
 
@@ -179,14 +179,14 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 	 */
 	private static function path( $value ) {
 		if ( ! is_string( $value ) || strlen( $value ) > 2048 || '' === $value || '/' !== $value[0] ) {
-			return new WP_Error( 'bc_mcp_redirect_source', 'The source must be a local absolute path beginning with /.' );
+			return new WP_Error( 'jh_mcp_redirect_source', 'The source must be a local absolute path beginning with /.' );
 		}
 		if ( preg_match( '/[\\x00-\\x20\\x7f\\?#\\\\]/', $value ) || false !== strpos( $value, '//' ) || false !== strpos( $value, '..' ) ) {
-			return new WP_Error( 'bc_mcp_redirect_source', 'Invalid source path (query strings, wildcards and unsafe characters are not supported).' );
+			return new WP_Error( 'jh_mcp_redirect_source', 'Invalid source path (query strings, wildcards and unsafe characters are not supported).' );
 		}
 		$path = trim( $value, '/' );
 		if ( '' === $path || preg_match( '~^(wp-admin|wp-json|wp-login\\.php)(/|$)~i', $path ) ) {
-			return new WP_Error( 'bc_mcp_redirect_source', 'WordPress system paths and the homepage cannot be redirected.' );
+			return new WP_Error( 'jh_mcp_redirect_source', 'WordPress system paths and the homepage cannot be redirected.' );
 		}
 		return '/' . $path . '/';
 	}
@@ -200,7 +200,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 	 */
 	private static function destination( $value, $source = '' ) {
 		if ( ! is_string( $value ) || strlen( $value ) > 2048 ) {
-			return new WP_Error( 'bc_mcp_redirect_destination', 'Invalid redirect destination.' );
+			return new WP_Error( 'jh_mcp_redirect_destination', 'Invalid redirect destination.' );
 		}
 		// Accept a local path or an absolute URL on this exact WordPress host.
 		if ( preg_match( '~^https?://~i', $value ) ) {
@@ -211,19 +211,19 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 				|| isset( $parts['user'] ) || isset( $parts['pass'] )
 				|| isset( $parts['query'] ) || isset( $parts['fragment'] )
 				|| ( isset( $parts['port'] ) ? (int) $parts['port'] : null ) !== ( isset( $home['port'] ) ? (int) $home['port'] : null ) ) {
-				return new WP_Error( 'bc_mcp_redirect_destination', 'Only same-site, query-free destinations are supported.' );
+				return new WP_Error( 'jh_mcp_redirect_destination', 'Only same-site, query-free destinations are supported.' );
 			}
 			$value = isset( $parts['path'] ) ? $parts['path'] : '/';
 		}
 		if ( '/' === $value ) {
-			return '/' === $source ? new WP_Error( 'bc_mcp_redirect_loop', 'Source and destination must differ.' ) : '/';
+			return '/' === $source ? new WP_Error( 'jh_mcp_redirect_loop', 'Source and destination must differ.' ) : '/';
 		}
 		$path = self::path( $value );
 		if ( is_wp_error( $path ) ) {
-			return new WP_Error( 'bc_mcp_redirect_destination', 'Destination must be a safe same-site path or URL.' );
+			return new WP_Error( 'jh_mcp_redirect_destination', 'Destination must be a safe same-site path or URL.' );
 		}
 		if ( $path === $source ) {
-			return new WP_Error( 'bc_mcp_redirect_loop', 'Source and destination must differ.' );
+			return new WP_Error( 'jh_mcp_redirect_loop', 'Source and destination must differ.' );
 		}
 		return $path;
 	}
@@ -268,7 +268,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 				)
 			);
 			if ( ! isset( $batch['redirections'] ) || ! is_array( $batch['redirections'] ) ) {
-				return new WP_Error( 'bc_mcp_redirect_read', 'Unable to read the Rank Math redirect inventory.' );
+				return new WP_Error( 'jh_mcp_redirect_read', 'Unable to read the Rank Math redirect inventory.' );
 			}
 			foreach ( $batch['redirections'] as $record ) {
 				$rows[] = self::normalized( $record );
@@ -277,7 +277,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 				break;
 			}
 			if ( 100 === $page ) {
-				return new WP_Error( 'bc_mcp_redirect_limit', 'Too many redirections to safely check duplicates.' );
+				return new WP_Error( 'jh_mcp_redirect_limit', 'Too many redirections to safely check duplicates.' );
 			}
 		}
 		return $rows;
@@ -403,11 +403,11 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			)
 		);
 		if ( ! $item->has_sources() || $item->is_infinite_loop() ) {
-			return new WP_Error( 'bc_mcp_redirect_invalid', 'Rank Math rejected the redirect source or detected a loop.' );
+			return new WP_Error( 'jh_mcp_redirect_invalid', 'Rank Math rejected the redirect source or detected a loop.' );
 		}
 		$id = $item->save();
 		if ( ! $id ) {
-			return new WP_Error( 'bc_mcp_redirect_save', 'Rank Math could not save the redirect.' );
+			return new WP_Error( 'jh_mcp_redirect_save', 'Rank Math could not save the redirect.' );
 		}
 		return (int) $id;
 	}
@@ -432,7 +432,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 		if ( is_wp_error( $rows ) ) {
 			return $rows; }
 		if ( self::source_matches( $rows, $source ) ) {
-			return new WP_Error( 'bc_mcp_redirect_duplicate', 'A Rank Math redirect already handles this exact source; read it before making changes.' );
+			return new WP_Error( 'jh_mcp_redirect_duplicate', 'A Rank Math redirect already handles this exact source; read it before making changes.' );
 		}
 		$id = self::insert( $source, $dest );
 		if ( is_wp_error( $id ) ) {
@@ -457,11 +457,11 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 	private static function current( $id, $revision ) {
 		$record = \RankMath\Redirections\DB::get_redirection_by_id( $id );
 		if ( ! $record || 'trashed' === $record['status'] ) {
-			return new WP_Error( 'bc_mcp_redirect_missing', 'Redirect no longer exists.' );
+			return new WP_Error( 'jh_mcp_redirect_missing', 'Redirect no longer exists.' );
 		}
 		$record = self::normalized( $record );
 		if ( ! hash_equals( $record['revision'], $revision ) ) {
-			return new WP_Error( 'bc_mcp_redirect_conflict', 'The redirect changed; read it again before editing.' );
+			return new WP_Error( 'jh_mcp_redirect_conflict', 'The redirect changed; read it again before editing.' );
 		}
 		return $record;
 	}
@@ -484,7 +484,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			return $dest; }
 		foreach ( $record['sources'] as $source ) {
 			if ( '/' . trim( (string) $source['pattern'], '/' ) . '/' === $dest ) {
-				return new WP_Error( 'bc_mcp_redirect_loop', 'Destination matches an existing source.' );
+				return new WP_Error( 'jh_mcp_redirect_loop', 'Destination matches an existing source.' );
 			}
 		}
 		$item = \RankMath\Redirections\Redirection::from(
@@ -497,7 +497,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			)
 		);
 		if ( ! $item->save() ) {
-			return new WP_Error( 'bc_mcp_redirect_save', 'Rank Math could not update this redirect.' );
+			return new WP_Error( 'jh_mcp_redirect_save', 'Rank Math could not update this redirect.' );
 		}
 		return self::ok(
 			array(
@@ -522,7 +522,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 			return $record; }
 		$deleted = \RankMath\Redirections\DB::delete( array( (int) $record['id'] ) );
 		if ( ! $deleted ) {
-			return new WP_Error( 'bc_mcp_redirect_delete', 'Could not delete the Rank Math redirect.' );
+			return new WP_Error( 'jh_mcp_redirect_delete', 'Could not delete the Rank Math redirect.' );
 		}
 		return self::ok( array( 'deleted_id' => (int) $record['id'] ) );
 	}
@@ -543,7 +543,7 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 		$rev   = self::inventory_revision( $rows );
 		$apply = ! empty( $input['apply'] );
 		if ( $apply && ( empty( $input['expected_inventory_revision'] ) || ! hash_equals( $rev, $input['expected_inventory_revision'] ) ) ) {
-			return new WP_Error( 'bc_mcp_redirect_inventory_conflict', 'Preview the current inventory and supply its revision token before applying the import.' );
+			return new WP_Error( 'jh_mcp_redirect_inventory_conflict', 'Preview the current inventory and supply its revision token before applying the import.' );
 		}
 		$prepared = array();
 		$seen     = array();
@@ -599,14 +599,14 @@ final class BC_MCP_Abilities_Rank_Math_Redirects {
 		}
 		// Fail closed: do not partially apply a batch containing known conflicts.
 		if ( $issues ) {
-			return new WP_Error( 'bc_mcp_redirect_batch_conflicts', 'Resolve preview conflicts before importing. No rules were changed.', array( 'issues' => $issues ) );
+			return new WP_Error( 'jh_mcp_redirect_batch_conflicts', 'Resolve preview conflicts before importing. No rules were changed.', array( 'issues' => $issues ) );
 		}
 		$created = array();
 		foreach ( $prepared as $rule ) {
 			$id = self::insert( $rule['source'], $rule['destination'] );
 			if ( is_wp_error( $id ) ) {
 				return new WP_Error(
-					'bc_mcp_redirect_partial_import',
+					'jh_mcp_redirect_partial_import',
 					'Import stopped after a save failure; review the created list before retrying.',
 					array(
 						'created' => $created,

@@ -2,7 +2,7 @@
 /**
  * Privacy-preserving execution audit for first-party BC WordPress abilities.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,11 +10,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Bounded, administrator-only activity history; never stores tool arguments.
  */
-final class BC_MCP_Abilities_Audit {
+final class JH_MCP_Integration_Audit {
 	/**
 	 * Persistent option containing bounded audit records.
 	 */
-	const OPTION = 'bc_mcp_abilities_activity';
+	const OPTION = 'jh_mcp_abilities_activity';
 
 	/**
 	 * Maximum retained records.
@@ -32,11 +32,11 @@ final class BC_MCP_Abilities_Audit {
 	 * @return void
 	 */
 	public static function init() {
-		add_action( 'admin_post_bc_mcp_clear_activity', array( __CLASS__, 'clear' ) );
-		add_action( 'admin_post_bc_mcp_export_activity', array( __CLASS__, 'export' ) );
-		add_action( 'bc_mcp_prune_activity', array( __CLASS__, 'prune' ) );
-		if ( ! wp_next_scheduled( 'bc_mcp_prune_activity' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'bc_mcp_prune_activity' );
+		add_action( 'admin_post_jh_mcp_clear_activity', array( __CLASS__, 'clear' ) );
+		add_action( 'admin_post_jh_mcp_export_activity', array( __CLASS__, 'export' ) );
+		add_action( 'jh_mcp_prune_activity', array( __CLASS__, 'prune' ) );
+		if ( ! wp_next_scheduled( 'jh_mcp_prune_activity' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'jh_mcp_prune_activity' );
 		}
 	}
 
@@ -121,7 +121,7 @@ final class BC_MCP_Abilities_Audit {
 	 */
 	private static function authorize( $action ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You cannot access BC MCP activity history.', 'bc-mcp-abilities' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You cannot access Jobayer MCP activity history.', 'wordpress-ai-mcp-integration' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( $action );
 	}
@@ -132,9 +132,9 @@ final class BC_MCP_Abilities_Audit {
 	 * @return void
 	 */
 	public static function clear() {
-		self::authorize( 'bc_mcp_clear_activity' );
+		self::authorize( 'jh_mcp_clear_activity' );
 		delete_option( self::OPTION );
-		wp_safe_redirect( add_query_arg( 'page', 'bc-mcp-abilities', admin_url( 'options-general.php' ) ) . '#bc-panel-activity' );
+		wp_safe_redirect( add_query_arg( 'page', 'wordpress-ai-mcp-integration', admin_url( 'options-general.php' ) ) . '#jh-panel-activity' );
 		exit;
 	}
 
@@ -144,10 +144,10 @@ final class BC_MCP_Abilities_Audit {
 	 * @return void
 	 */
 	public static function export() {
-		self::authorize( 'bc_mcp_export_activity' );
+		self::authorize( 'jh_mcp_export_activity' );
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="bc-mcp-activity.csv"' );
+		header( 'Content-Disposition: attachment; filename="jh-mcp-activity.csv"' );
 		$output = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streamed CSV download, no filesystem write.
 		if ( false === $output ) {
 			exit;

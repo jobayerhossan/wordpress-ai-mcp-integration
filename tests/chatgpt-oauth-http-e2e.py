@@ -4,7 +4,7 @@ External HTTP end-to-end test that walks the same sequence ChatGPT uses:
 
   protected-resource discovery -> authorization-server metadata -> DCR ->
   WordPress sign-in -> consent -> token (PKCE S256) -> MCP initialize ->
-  notifications/initialized -> tools/list -> tools/call bc-list-abilities
+  notifications/initialized -> tools/list -> tools/call jh-list-abilities
 
 It also runs the negative cases (missing, malformed, unknown and revoked
 Bearer tokens, insufficient WordPress permissions, protocol errors).
@@ -37,7 +37,7 @@ BASE = sys.argv[1].rstrip("/")
 USER, PASSWORD = sys.argv[2], sys.argv[3]
 LOW_USER = sys.argv[4] if len(sys.argv) > 5 else None
 LOW_PASSWORD = sys.argv[5] if len(sys.argv) > 5 else None
-MCP = BASE + "/wp-json/bc-mcp/v1/server"
+MCP = BASE + "/wp-json/jh-mcp/v1/server"
 REDIRECT = "https://chatgpt.com/connector_platform_oauth_redirect"
 FAILURES = []
 
@@ -135,7 +135,7 @@ def login_via_redirect(jar, user, password, authorize_url):
 
 def oauth_token(user, password, logged_out_start=False, details=None):
     """Return (client_id, token_response) after a complete DCR + consent + PKCE exchange."""
-    status, _, body = send("POST", BASE + "/bc-mcp/oauth/register", {"client_name": "ChatGPT e2e", "redirect_uris": [REDIRECT], "token_endpoint_auth_method": "none"})
+    status, _, body = send("POST", BASE + "/jh-mcp/oauth/register", {"client_name": "ChatGPT e2e", "redirect_uris": [REDIRECT], "token_endpoint_auth_method": "none"})
     if status != 201:
         return None, {"error": "registration", "status": status, "body": body[:200]}
     client_id = json.loads(body)["client_id"]
@@ -151,7 +151,7 @@ def oauth_token(user, password, logged_out_start=False, details=None):
         "scope": "mcp offline_access",
         "state": "e2e state/with+chars",
     }
-    authorize_url = BASE + "/bc-mcp/oauth/authorize?" + urllib.parse.urlencode(query)
+    authorize_url = BASE + "/jh-mcp/oauth/authorize?" + urllib.parse.urlencode(query)
     jar = CookieJar()
     if logged_out_start:
         authorize_url, error = login_via_redirect(jar, user, password, authorize_url)
@@ -170,8 +170,8 @@ def oauth_token(user, password, logged_out_start=False, details=None):
         return client_id, {"error": "no_consent_form", "status": status}
     form = {k: html.unescape(v) for k, v in re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)"', page)}
     form["_wpnonce"] = html.unescape(nonce.group(1))
-    form["bc_decision"] = "approve"
-    status, headers, _ = send("POST", BASE + "/bc-mcp/oauth/authorize", form, jar=jar, form=True)
+    form["jh_decision"] = "approve"
+    status, headers, _ = send("POST", BASE + "/jh-mcp/oauth/authorize", form, jar=jar, form=True)
     location = header(headers, "Location")
     callback = urllib.parse.parse_qs(urllib.parse.urlparse(location).query)
     code = callback.get("code", [""])[0]
@@ -182,7 +182,7 @@ def oauth_token(user, password, logged_out_start=False, details=None):
         return client_id, {"error": "no_code", "status": status}
     status, _, body = send(
         "POST",
-        BASE + "/bc-mcp/oauth/token",
+        BASE + "/jh-mcp/oauth/token",
         {"grant_type": "authorization_code", "code": code, "client_id": client_id, "redirect_uri": REDIRECT, "code_verifier": verifier, "resource": MCP},
         form=True,
     )
@@ -192,16 +192,16 @@ def oauth_token(user, password, logged_out_start=False, details=None):
 print(f"Target: {MCP}")
 
 # 1. Discovery.
-status, headers, body = rpc("tools/call", 1, {"name": "bc-list-abilities", "arguments": {}})
+status, headers, body = rpc("tools/call", 1, {"name": "jh-list-abilities", "arguments": {}})
 challenge = header(headers, "WWW-Authenticate")
 check(status == 401, "anonymous tools/call is rejected with 401", status)
 check("resource_metadata=" in challenge, "401 carries WWW-Authenticate resource_metadata", challenge)
 check('error="invalid_token"' not in challenge, "no invalid_token error when no token was sent (RFC 6750 3.1)", challenge)
 metadata_url = re.search(r'resource_metadata="([^"]+)"', challenge)
-status, _, body = send("GET", metadata_url.group(1) if metadata_url else BASE + "/.well-known/oauth-protected-resource/wp-json/bc-mcp/v1/server")
+status, _, body = send("GET", metadata_url.group(1) if metadata_url else BASE + "/.well-known/oauth-protected-resource/wp-json/jh-mcp/v1/server")
 resource = json.loads(body) if status == 200 else {}
 check(resource.get("resource") == MCP, "protected-resource metadata names the MCP endpoint", body[:200])
-status, _, body = send("GET", BASE + "/.well-known/oauth-authorization-server/bc-mcp")
+status, _, body = send("GET", BASE + "/.well-known/oauth-authorization-server/jh-mcp")
 server = json.loads(body) if status == 200 else {}
 check("S256" in server.get("code_challenge_methods_supported", []), "authorization-server metadata advertises PKCE S256", body[:200])
 check(bool(server.get("registration_endpoint")), "authorization-server metadata advertises DCR", body[:200])
@@ -239,7 +239,7 @@ check(bool(logged_out.get("access_token")), "a logged-out user goes through wp-l
 
 
 def redeem_again(d):
-    return send("POST", BASE + "/bc-mcp/oauth/token", {"grant_type": "authorization_code", "code": d.get("code", ""), "client_id": d.get("client_id", ""), "redirect_uri": REDIRECT, "code_verifier": d.get("verifier", ""), "resource": MCP}, form=True)[0]
+    return send("POST", BASE + "/jh-mcp/oauth/token", {"grant_type": "authorization_code", "code": d.get("code", ""), "client_id": d.get("client_id", ""), "redirect_uri": REDIRECT, "code_verifier": d.get("verifier", ""), "resource": MCP}, form=True)[0]
 
 
 # 3c. An immediate duplicate code exchange (a client retry) is refused but keeps the connection.
@@ -252,26 +252,26 @@ status, _, body = rpc("initialize", 1, {"protocolVersion": "2025-11-25", "capabi
 check(status == 200 and '"protocolVersion":"2025-11-25"' in body, "authenticated initialize succeeds", f"{status} {body[:160]}")
 status, _, body = rpc("tools/list", 2, token=access)
 check(status == 200, "authenticated tools/list succeeds", status)
-status, _, body = rpc("tools/call", 3, {"name": "bc-list-abilities", "arguments": {}}, token=access)
+status, _, body = rpc("tools/call", 3, {"name": "jh-list-abilities", "arguments": {}}, token=access)
 result = json.loads(body).get("result", {}) if status == 200 else {}
 listed = json.loads(result.get("content", [{}])[0].get("text", "{}")) if result else {}
-check(status == 200 and result.get("isError") is False and len(listed.get("abilities", [])) > 0, "tools/call bc-list-abilities runs as the authorized user", f"{status} {body[:200]}")
-status, _, body = rpc("tools/call", 4, {"name": "bc-get-ability-info", "arguments": {"ability_name": "bc-mcp-abilities/list-content"}}, token=access)
-check(status == 200 and '"isError":false' in body, "tools/call bc-get-ability-info succeeds", f"{status} {body[:200]}")
-status, _, body = rpc("tools/call", 5, {"name": "bc-execute-ability", "arguments": {"ability_name": "bc-mcp-abilities/list-content", "parameters": {}}}, token=access)
-check(status == 200 and '"isError":false' in body, "read-only bc-execute-ability list-content succeeds", f"{status} {body[:200]}")
+check(status == 200 and result.get("isError") is False and len(listed.get("abilities", [])) > 0, "tools/call jh-list-abilities runs as the authorized user", f"{status} {body[:200]}")
+status, _, body = rpc("tools/call", 4, {"name": "jh-get-ability-info", "arguments": {"ability_name": "wordpress-ai-mcp-integration/list-content"}}, token=access)
+check(status == 200 and '"isError":false' in body, "tools/call jh-get-ability-info succeeds", f"{status} {body[:200]}")
+status, _, body = rpc("tools/call", 5, {"name": "jh-execute-ability", "arguments": {"ability_name": "wordpress-ai-mcp-integration/list-content", "parameters": {}}}, token=access)
+check(status == 200 and '"isError":false' in body, "read-only jh-execute-ability list-content succeeds", f"{status} {body[:200]}")
 if "site-info" not in json.dumps(listed):
-    status, _, body = rpc("tools/call", 51, {"name": "bc-execute-ability", "arguments": {"ability_name": "bc-mcp-abilities/site-info", "parameters": {}}}, token=access)
+    status, _, body = rpc("tools/call", 51, {"name": "jh-execute-ability", "arguments": {"ability_name": "wordpress-ai-mcp-integration/site-info", "parameters": {}}}, token=access)
     check(status == 200 and '"isError":true' in body, "abilities outside the user's WordPress permissions stay refused", f"{status} {body[:200]}")
 status, _, body = rpc("resources/list", 6, token=access)
 check(status == 200 and '"code":-32601' in body, "unsupported method returns JSON-RPC -32601", f"{status} {body[:160]}")
 
 # 5. Negative Bearer cases.
-status, headers, _ = rpc("tools/call", 7, {"name": "bc-list-abilities", "arguments": {}}, token="0" * 64)
+status, headers, _ = rpc("tools/call", 7, {"name": "jh-list-abilities", "arguments": {}}, token="0" * 64)
 check(status == 401 and 'error="invalid_token"' in header(headers, "WWW-Authenticate"), "unknown or expired token -> 401 invalid_token", status)
 status, _, _ = rpc("tools/list", 8, token="0" * 64)
 check(status == 401, "a presented but invalid token is rejected even on discovery methods (lets the client refresh)", status)
-status, _, _ = rpc("tools/call", 9, {"name": "bc-list-abilities", "arguments": {}}, extra={"Authorization": "Basic Zm9vOmJhcg=="})
+status, _, _ = rpc("tools/call", 9, {"name": "jh-list-abilities", "arguments": {}}, extra={"Authorization": "Basic Zm9vOmJhcg=="})
 check(status == 401, "non-Bearer authorization is rejected", status)
 status, _, body = send("POST", MCP, None, {"Authorization": "Bearer " + access, "Content-Type": "application/json"})
 check(status in (200, 400) and "-32600" in body, "empty body -> JSON-RPC invalid request", f"{status} {body[:120]}")
@@ -283,22 +283,22 @@ check(status == 405, "GET (no SSE stream) returns 405", status)
 # 6. Refresh rotation and revocation.
 refresh = tokens.get("refresh_token", "")
 if refresh:
-    status, _, body = send("POST", BASE + "/bc-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": client_id, "resource": MCP}, form=True)
+    status, _, body = send("POST", BASE + "/jh-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": client_id, "resource": MCP}, form=True)
     rotated = json.loads(body) if status == 200 else {}
     check(bool(rotated.get("access_token")) and rotated.get("refresh_token") != refresh, "refresh token rotates", body[:160])
-    status, _, _ = rpc("tools/call", 10, {"name": "bc-list-abilities", "arguments": {}}, token=rotated.get("access_token", ""))
+    status, _, _ = rpc("tools/call", 10, {"name": "jh-list-abilities", "arguments": {}}, token=rotated.get("access_token", ""))
     check(status == 200, "rotated access token works", status)
-    status, _, _ = send("POST", BASE + "/bc-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": client_id, "resource": MCP}, form=True)
+    status, _, _ = send("POST", BASE + "/jh-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": client_id, "resource": MCP}, form=True)
     check(status == 400, "replayed refresh token is rejected", status)
-    status, _, _ = rpc("tools/call", 11, {"name": "bc-list-abilities", "arguments": {}}, token=rotated.get("access_token", ""))
+    status, _, _ = rpc("tools/call", 11, {"name": "jh-list-abilities", "arguments": {}}, token=rotated.get("access_token", ""))
     check(status == 200, "an immediate retry (client race) does not revoke the connection", status)
     print("Waiting 31 seconds to replay outside the retry window...")
     time.sleep(31)
-    status, _, _ = send("POST", BASE + "/bc-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": client_id, "resource": MCP}, form=True)
+    status, _, _ = send("POST", BASE + "/jh-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": client_id, "resource": MCP}, form=True)
     check(status == 400, "late replay of a rotated refresh token is rejected", status)
-    status, _, _ = rpc("tools/call", 12, {"name": "bc-list-abilities", "arguments": {}}, token=rotated.get("access_token", ""))
+    status, _, _ = rpc("tools/call", 12, {"name": "jh-list-abilities", "arguments": {}}, token=rotated.get("access_token", ""))
     check(status == 401, "late refresh-token replay revokes the whole connection", status)
-    status, _, _ = send("POST", BASE + "/bc-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": rotated.get("refresh_token", ""), "client_id": client_id, "resource": MCP}, form=True)
+    status, _, _ = send("POST", BASE + "/jh-mcp/oauth/token", {"grant_type": "refresh_token", "refresh_token": rotated.get("refresh_token", ""), "client_id": client_id, "resource": MCP}, form=True)
     check(status == 400, "the newest refresh token is also revoked after replay", status)
 
     # The 31-second wait above also puts the earlier code outside the retry window.
@@ -308,8 +308,8 @@ if refresh:
 
     # Explicit revocation on a fresh connection.
     fresh_client, fresh = oauth_token(USER, PASSWORD)
-    send("POST", BASE + "/bc-mcp/oauth/revoke", {"client_id": fresh_client, "token": fresh.get("access_token", "")}, form=True)
-    status, _, _ = rpc("tools/call", 13, {"name": "bc-list-abilities", "arguments": {}}, token=fresh.get("access_token", ""))
+    send("POST", BASE + "/jh-mcp/oauth/revoke", {"client_id": fresh_client, "token": fresh.get("access_token", "")}, form=True)
+    status, _, _ = rpc("tools/call", 13, {"name": "jh-list-abilities", "arguments": {}}, token=fresh.get("access_token", ""))
     check(bool(fresh.get("access_token")) and status == 401, "revoked access token is rejected", status)
 
 # 7. Insufficient WordPress permissions.

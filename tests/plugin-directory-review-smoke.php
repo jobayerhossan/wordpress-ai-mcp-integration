@@ -2,7 +2,7 @@
 /**
  * WordPress.org reviewer feedback regression checks on disposable WordPress.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {
@@ -23,7 +23,7 @@ $assert( is_string( $readme ) && '' !== $readme, 'WordPress.org readme missing.'
 
 foreach (
 	array(
-		'Contributors: bitwisecode',
+		'Contributors: jobayerhossan',
 		'== Privacy & External Services ==',
 		'https://developers.google.com/terms',
 		'https://policies.google.com/privacy',
@@ -38,37 +38,37 @@ foreach (
 	$assert( false !== strpos( $readme, $required ), 'Required public documentation is missing: ' . $required );
 }
 
-$header = get_file_data( $plugin_dir . '/bc-mcp-abilities.php', array( 'Version' => 'Version' ) );
-$assert( isset( $header['Version'] ) && BC_MCP_ABILITIES_VERSION === $header['Version'], 'Plugin version header and constant must agree.' );
+$header = get_file_data( $plugin_dir . '/wordpress-ai-mcp-integration.php', array( 'Version' => 'Version' ) );
+$assert( isset( $header['Version'] ) && JH_MCP_INTEGRATION_VERSION === $header['Version'], 'Plugin version header and constant must agree.' );
 $assert( false !== strpos( $readme, 'Stable tag: ' . $header['Version'] ), 'Readme stable tag and plugin header must agree.' );
 $assert( '1.0.0' === $header['Version'], 'The WordPress.org submission build must declare stable version 1.0.0.' );
 $assert( false !== strpos( $readme, '= 1.0.0 =' ), 'First public changelog must match version 1.0.0.' );
 
-BC_MCP_Abilities_Admin::register_setting();
-BC_MCP_Abilities_Connections::register_settings();
+JH_MCP_Integration_Admin::register_setting();
+JH_MCP_Integration_Connections::register_settings();
 $settings = get_registered_settings();
 foreach (
 	array(
-		'bc_mcp_abilities_enabled_writes',
-		'bc_mcp_abilities_disabled_reads',
-		'bc_mcp_standalone_enabled',
-		'bc_mcp_oauth_enabled',
-		'bc_mcp_oauth_debug_enabled',
+		'jh_mcp_abilities_enabled_writes',
+		'jh_mcp_abilities_disabled_reads',
+		'jh_mcp_standalone_enabled',
+		'jh_mcp_oauth_enabled',
+		'jh_mcp_oauth_debug_enabled',
 	) as $option
 ) {
 	$assert( ! empty( $settings[ $option ]['sanitize_callback'] ), 'Registered setting missing a sanitize callback: ' . $option );
 }
 
-$assert( array( 'create-draft' ) === BC_MCP_Abilities_Admin::sanitize( array( 'create-draft', array( 'nested' ), 'invalid-action' ) ), 'Write allowlist sanitizer must reject nested and unknown values.' );
-$assert( array( 'site-info' ) === BC_MCP_Abilities_Admin::sanitize_disabled_reads( array( 'site-info', array( 'nested' ), 'invalid-action' ) ), 'Read denylist sanitizer must reject nested and unknown values.' );
-$assert( '0' === BC_MCP_Abilities_Connections::sanitize_toggle( array( '1' ) ), 'Connection flags must reject array input without conversion warnings.' );
+$assert( array( 'create-draft' ) === JH_MCP_Integration_Admin::sanitize( array( 'create-draft', array( 'nested' ), 'invalid-action' ) ), 'Write allowlist sanitizer must reject nested and unknown values.' );
+$assert( array( 'site-info' ) === JH_MCP_Integration_Admin::sanitize_disabled_reads( array( 'site-info', array( 'nested' ), 'invalid-action' ) ), 'Read denylist sanitizer must reject nested and unknown values.' );
+$assert( '0' === JH_MCP_Integration_Connections::sanitize_toggle( array( '1' ) ), 'Connection flags must reject array input without conversion warnings.' );
 
 $js = file_get_contents( $plugin_dir . '/assets/admin.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local bundled file for a disposable CI check.
 $assert( is_string( $js ) && false !== strpos( $js, '(function () {' ), 'Admin JavaScript must not create an unrestricted global namespace.' );
 
 // Shipped files must not mention internal projects, reviews or test hosts.
 $shipped = array_merge(
-	array( $plugin_dir . '/bc-mcp-abilities.php', $plugin_dir . '/readme.txt', $plugin_dir . '/uninstall.php', $plugin_dir . '/assets/admin.js', $plugin_dir . '/assets/admin.css' ),
+	array( $plugin_dir . '/wordpress-ai-mcp-integration.php', $plugin_dir . '/readme.txt', $plugin_dir . '/uninstall.php', $plugin_dir . '/assets/admin.js', $plugin_dir . '/assets/admin.css' ),
 	glob( $plugin_dir . '/includes/*.php' )
 );
 foreach ( $shipped as $file ) {

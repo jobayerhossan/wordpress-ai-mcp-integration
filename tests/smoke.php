@@ -4,7 +4,7 @@
  *
  * Run: wp eval-file tests/smoke.php
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {
@@ -60,21 +60,21 @@ $write_abilities = array(
 
 $all_abilities = array_merge( $read_abilities, $write_abilities );
 foreach ( $all_abilities as $slug ) {
-	$ability = wp_get_ability( 'bc-mcp-abilities/' . $slug );
+	$ability = wp_get_ability( 'wordpress-ai-mcp-integration/' . $slug );
 	if ( ! $ability ) {
 		WP_CLI::error( 'Ability did not register: ' . $slug );
 	}
 }
 
 // The Claude Desktop .mcpb extension was removed; nothing may still serve it.
-if ( class_exists( 'BC_MCP_Abilities_Claude' ) || has_action( 'admin_post_bc_mcp_download_claude' ) || file_exists( dirname( __DIR__ ) . '/claude-extension' ) ) {
+if ( class_exists( 'JH_MCP_Integration_Claude' ) || has_action( 'admin_post_jh_mcp_download_claude' ) || file_exists( dirname( __DIR__ ) . '/claude-extension' ) ) {
 	WP_CLI::error( 'The removed Claude Desktop extension is still present.' );
 }
 
 $old_user = get_current_user_id();
 wp_set_current_user( 0 );
 foreach ( $all_abilities as $slug ) {
-	$ability = wp_get_ability( 'bc-mcp-abilities/' . $slug );
+	$ability = wp_get_ability( 'wordpress-ai-mcp-integration/' . $slug );
 	if ( true === $ability->check_permissions() ) {
 		WP_CLI::error( 'Anonymous user can execute ' . $slug );
 	}
@@ -91,17 +91,17 @@ if ( empty( $admins ) ) {
 	WP_CLI::error( 'No administrator found in this WordPress test site.' );
 }
 wp_set_current_user( $admins[0]->ID );
-if ( get_option( BC_MCP_Abilities_Admin::OPTION, array() ) ) {
+if ( get_option( JH_MCP_Integration_Admin::OPTION, array() ) ) {
 	WP_CLI::error( 'Staging test expects write abilities to be disabled.' );
 }
 foreach ( $write_abilities as $slug ) {
-	$ability = wp_get_ability( 'bc-mcp-abilities/' . $slug );
+	$ability = wp_get_ability( 'wordpress-ai-mcp-integration/' . $slug );
 	if ( true === $ability->check_permissions() ) {
 		WP_CLI::error( 'Write ability is enabled before explicit opt-in: ' . $slug );
 	}
 }
 
-$info = wp_get_ability( 'bc-mcp-abilities/site-info' )->execute( array() );
+$info = wp_get_ability( 'wordpress-ai-mcp-integration/site-info' )->execute( array() );
 if ( is_wp_error( $info ) || empty( $info['success'] ) || empty( $info['data']['wordpress_version'] ) ) {
 	WP_CLI::error( 'Site information ability execution failed.' );
 }

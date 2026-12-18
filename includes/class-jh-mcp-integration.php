@@ -2,7 +2,7 @@
 /**
  * Core Abilities registry, independent from any MCP transport.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Core WordPress ability registration and secure operations.
  */
-final class BC_MCP_Abilities {
+final class JH_MCP_Integration {
 	/**
 	 * Registered read-only ability catalog, including hidden entries.
 	 *
@@ -52,10 +52,10 @@ final class BC_MCP_Abilities {
 			return;
 		}
 		wp_register_ability_category(
-			'bc-mcp-abilities',
+			'wordpress-ai-mcp-integration',
 			array(
-				'label'       => __( 'BC MCP Abilities', 'bc-mcp-abilities' ),
-				'description' => __( 'Secure WordPress management abilities by BitwiseCode.', 'bc-mcp-abilities' ),
+				'label'       => __( 'WordPress AI MCP Integration', 'wordpress-ai-mcp-integration' ),
+				'description' => __( 'Secure WordPress management abilities by Jobayer Hossan.', 'wordpress-ai-mcp-integration' ),
 			)
 		);
 	}
@@ -114,17 +114,17 @@ final class BC_MCP_Abilities {
 			);
 			// Do not register a hidden read ability. This also removes discovery
 			// and REST/MCP client exposure, not merely execution permissions.
-			if ( BC_MCP_Abilities_Admin::is_read_disabled( $slug ) ) {
+			if ( JH_MCP_Integration_Admin::is_read_disabled( $slug ) ) {
 				return;
 			}
 		}
 
 		wp_register_ability(
-			'bc-mcp-abilities/' . $slug,
+			'wordpress-ai-mcp-integration/' . $slug,
 			array(
 				'label'               => $label,
 				'description'         => $description,
-				'category'            => 'bc-mcp-abilities',
+				'category'            => 'wordpress-ai-mcp-integration',
 				'input_schema'        => $inputs,
 				'output_schema'       => self::output_schema(),
 				'execute_callback'    => static function ( $input = array() ) use ( $callback, $slug, $read_only ) {
@@ -132,10 +132,10 @@ final class BC_MCP_Abilities {
 					try {
 						$result = call_user_func( $handler, $input );
 						$success = ! is_wp_error( $result ) && ( ! is_array( $result ) || ! isset( $result['success'] ) || true === $result['success'] );
-						BC_MCP_Abilities_Audit::record( $slug, $read_only, $success );
+						JH_MCP_Integration_Audit::record( $slug, $read_only, $success );
 						return $result;
 					} catch ( Throwable $error ) {
-						BC_MCP_Abilities_Audit::record( $slug, $read_only, false );
+						JH_MCP_Integration_Audit::record( $slug, $read_only, false );
 						throw $error;
 					}
 				},
@@ -180,7 +180,7 @@ final class BC_MCP_Abilities {
 	 * @return bool
 	 */
 	public static function can_read( $slug ) {
-		if ( BC_MCP_Abilities_Admin::is_read_disabled( $slug ) ) {
+		if ( JH_MCP_Integration_Admin::is_read_disabled( $slug ) ) {
 			return false;
 		}
 		// Infrastructure and installed-plugin details are administrator-only.
@@ -199,7 +199,7 @@ final class BC_MCP_Abilities {
 	public static function can_write( $slug ) {
 		return is_user_logged_in()
 			&& current_user_can( 'manage_options' )
-			&& BC_MCP_Abilities_Admin::is_enabled( $slug );
+			&& JH_MCP_Integration_Admin::is_enabled( $slug );
 	}
 
 	/**
@@ -364,7 +364,7 @@ final class BC_MCP_Abilities {
 	private static function permitted_post( $id ) {
 		$post = get_post( absint( $id ) );
 		if ( ! $post || ! in_array( $post->post_type, array( 'post', 'page' ), true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new WP_Error( 'bc_mcp_post_forbidden', __( 'Post unavailable or editing not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_post_forbidden', __( 'Post unavailable or editing not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return $post;
 	}
@@ -475,7 +475,7 @@ final class BC_MCP_Abilities {
 	public static function create_draft( $input ) {
 		$type = isset( $input['post_type'] ) ? $input['post_type'] : '';
 		if ( ! in_array( $type, array( 'post', 'page' ), true ) || ! current_user_can( get_post_type_object( $type )->cap->create_posts ) ) {
-			return new WP_Error( 'bc_mcp_create_forbidden', __( 'Not allowed to create this post type.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_create_forbidden', __( 'Not allowed to create this post type.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$id = wp_insert_post(
 			array(
@@ -505,7 +505,7 @@ final class BC_MCP_Abilities {
 			return $post;
 		}
 		if ( ! hash_equals( self::revision( $post ), (string) $input['revision'] ) ) {
-			return new WP_Error( 'bc_mcp_revision_conflict', __( 'Content changed since it was read. Fetch a fresh revision before retrying.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_revision_conflict', __( 'Content changed since it was read. Fetch a fresh revision before retrying.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$updates = array( 'ID' => $post->ID );
 		foreach ( array(
@@ -518,7 +518,7 @@ final class BC_MCP_Abilities {
 			}
 		}
 		if ( 1 === count( $updates ) ) {
-			return new WP_Error( 'bc_mcp_empty_update', __( 'Supply at least one content field to update.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_empty_update', __( 'Supply at least one content field to update.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$id = wp_update_post( wp_slash( $updates ), true );
 		return is_wp_error( $id ) ? $id : self::ok( self::post_data( get_post( $id ) ) );
@@ -566,19 +566,19 @@ final class BC_MCP_Abilities {
 			return $post;
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new WP_Error( 'bc_mcp_restore_forbidden', __( 'Not allowed to restore this post.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_restore_forbidden', __( 'Not allowed to restore this post.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( ! hash_equals( self::revision( $post ), (string) $input['expected_revision'] ) ) {
-			return new WP_Error( 'bc_mcp_revision_conflict', __( 'Post changed since it was read. Read the post again.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_revision_conflict', __( 'Post changed since it was read. Read the post again.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$revision_id = absint( $input['revision_id'] );
 		$revision    = wp_get_post_revision( $revision_id );
 		if ( ! $revision || (int) $revision->post_parent !== (int) $post->ID ) {
-			return new WP_Error( 'bc_mcp_revision_missing', __( 'Revision does not belong to this post.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_revision_missing', __( 'Revision does not belong to this post.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$restored_id = wp_restore_post_revision( $revision_id );
 		if ( ! $restored_id || is_wp_error( $restored_id ) ) {
-			return new WP_Error( 'bc_mcp_restore_failed', __( 'WordPress could not restore the revision.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_restore_failed', __( 'WordPress could not restore the revision.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return self::ok( self::post_data( get_post( $post->ID ) ) );
 	}
@@ -628,7 +628,7 @@ final class BC_MCP_Abilities {
 		$id   = absint( $input['attachment_id'] );
 		$post = get_post( $id );
 		if ( ! $post || 'attachment' !== $post->post_type || ! current_user_can( 'edit_post', $id ) ) {
-			return new WP_Error( 'bc_mcp_media_forbidden', __( 'Attachment unavailable or editing not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_media_forbidden', __( 'Attachment unavailable or editing not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return self::ok(
 			array(
@@ -653,7 +653,7 @@ final class BC_MCP_Abilities {
 		$id   = absint( $input['attachment_id'] );
 		$post = get_post( $id );
 		if ( ! $post || 'attachment' !== $post->post_type || ! wp_attachment_is_image( $id ) || ! current_user_can( 'edit_post', $id ) ) {
-			return new WP_Error( 'bc_mcp_media_forbidden', __( 'Image unavailable or editing not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_media_forbidden', __( 'Image unavailable or editing not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$alt = sanitize_text_field( $input['alt_text'] );
 		update_post_meta( $id, '_wp_attachment_image_alt', $alt );
@@ -677,12 +677,12 @@ final class BC_MCP_Abilities {
 			return $post;
 		}
 		if ( ! did_action( 'elementor/loaded' ) ) {
-			return new WP_Error( 'bc_mcp_elementor_missing', __( 'Elementor must be active.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_missing', __( 'Elementor must be active.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$raw  = get_post_meta( $post->ID, '_elementor_data', true );
 		$tree = is_array( $raw ) ? $raw : json_decode( (string) $raw, true );
 		if ( ! is_array( $tree ) ) {
-			return new WP_Error( 'bc_mcp_elementor_invalid', __( 'Elementor document has no valid element tree.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_invalid', __( 'Elementor document has no valid element tree.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return self::ok(
 			array(
@@ -736,11 +736,11 @@ final class BC_MCP_Abilities {
 		}
 		$id = (string) $input['element_id'];
 		if ( ! preg_match( '/^[a-zA-Z0-9_-]{1,64}$/', $id ) ) {
-			return new WP_Error( 'bc_mcp_elementor_bad_id', __( 'Invalid element ID.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_bad_id', __( 'Invalid element ID.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$element = self::find_element( $document['data']['elements'], $id );
 		if ( null === $element ) {
-			return new WP_Error( 'bc_mcp_elementor_not_found', __( 'Element not found.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_not_found', __( 'Element not found.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return self::ok(
 			array(
@@ -760,7 +760,7 @@ final class BC_MCP_Abilities {
 	public static function check_url( $input ) {
 		$path = isset( $input['path'] ) ? (string) $input['path'] : '/';
 		if ( '' === $path || '/' !== $path[0] || 0 === strpos( $path, '//' ) || false !== strpos( $path, '\\' ) || false !== strpos( $path, '#' ) ) {
-			return new WP_Error( 'bc_mcp_invalid_path', __( 'Use a root-relative same-site path starting with a single slash.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_invalid_path', __( 'Use a root-relative same-site path starting with a single slash.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$url      = home_url( $path );
 		$response = wp_safe_remote_head(

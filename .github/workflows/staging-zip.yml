@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'bc-mcp-abilities.php'
+      - 'wordpress-ai-mcp-integration.php'
       - 'includes/**'
       - 'assets/**'
       - 'uninstall.php'
@@ -25,15 +25,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist/bc-mcp-abilities/includes dist/bc-mcp-abilities/assets
-          cp bc-mcp-abilities.php readme.txt LICENSE uninstall.php dist/bc-mcp-abilities/
-          cp includes/*.php dist/bc-mcp-abilities/includes/
-          cp assets/admin.css assets/admin.js dist/bc-mcp-abilities/assets/
-          (cd dist && zip -qr bc-mcp-abilities.zip bc-mcp-abilities)
-          unzip -l dist/bc-mcp-abilities.zip
+          mkdir -p dist/wordpress-ai-mcp-integration/includes dist/wordpress-ai-mcp-integration/assets
+          cp wordpress-ai-mcp-integration.php readme.txt LICENSE uninstall.php dist/wordpress-ai-mcp-integration/
+          cp includes/*.php dist/wordpress-ai-mcp-integration/includes/
+          cp assets/admin.css assets/admin.js dist/wordpress-ai-mcp-integration/assets/
+          (cd dist && zip -qr wordpress-ai-mcp-integration.zip wordpress-ai-mcp-integration)
+          unzip -l dist/wordpress-ai-mcp-integration.zip
       - name: Upload staging build
         uses: actions/upload-artifact@v4
         with:
-          name: bc-mcp-abilities-staging-zip
-          path: dist/bc-mcp-abilities.zip
+          name: wordpress-ai-mcp-integration-staging-zip
+          path: dist/wordpress-ai-mcp-integration.zip
           retention-days: 30

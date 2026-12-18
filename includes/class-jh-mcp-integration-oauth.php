@@ -1,10 +1,10 @@
 <?php
 /**
- * Standalone, WordPress-hosted OAuth 2.1 authorization for the BC MCP endpoint.
+ * Standalone, WordPress-hosted OAuth 2.1 authorization for the Jobayer MCP endpoint.
  *
  * No WordPress MCP Adapter, external Node server or external identity provider.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -12,22 +12,22 @@ defined( 'ABSPATH' ) || exit;
 /**
  * PKCE-only OAuth authorization code server with restricted client registration.
  */
-final class BC_MCP_Abilities_OAuth {
+final class JH_MCP_Integration_OAuth {
 
 	/**
 	 * OAuth enablement setting, default disabled.
 	 */
-	const OPTION = 'bc_mcp_oauth_enabled';
+	const OPTION = 'jh_mcp_oauth_enabled';
 
 	/**
 	 * DCR client option.
 	 */
-	const CLIENTS_OPTION = 'bc_mcp_oauth_registered_clients';
+	const CLIENTS_OPTION = 'jh_mcp_oauth_registered_clients';
 
 	/**
 	 * Per-site user option holding each user's active OAuth grants.
 	 */
-	const GRANTS_OPTION = 'bc_mcp_oauth_grants';
+	const GRANTS_OPTION = 'jh_mcp_oauth_grants';
 
 	/**
 	 * Maximum number of registered public clients.
@@ -70,8 +70,8 @@ final class BC_MCP_Abilities_OAuth {
 		add_filter( 'query_vars', array( __CLASS__, 'query_vars' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'route' ), 0 );
 		add_action( 'init', array( __CLASS__, 'maybe_flush' ), 22 );
-		add_action( 'bc_mcp_oauth_remove_lock', array( __CLASS__, 'remove_lock' ) );
-		add_action( 'bc_mcp_prune_activity', array( __CLASS__, 'prune_clients' ) );
+		add_action( 'jh_mcp_oauth_remove_lock', array( __CLASS__, 'remove_lock' ) );
+		add_action( 'jh_mcp_prune_activity', array( __CLASS__, 'prune_clients' ) );
 
 		// Credential changes and role changes end every AI connection of that user.
 		add_action( 'wp_set_password', array( __CLASS__, 'on_set_password' ), 10, 3 );
@@ -81,10 +81,10 @@ final class BC_MCP_Abilities_OAuth {
 
 		// Turning the connection off disconnects everyone; re-enabling never revives old tokens.
 		add_action( 'update_option_' . self::OPTION, array( __CLASS__, 'on_toggle' ), 10, 2 );
-		add_action( 'update_option_' . BC_MCP_Abilities_Server::OPTION, array( __CLASS__, 'on_toggle' ), 10, 2 );
+		add_action( 'update_option_' . JH_MCP_Integration_Server::OPTION, array( __CLASS__, 'on_toggle' ), 10, 2 );
 
-		add_action( 'admin_post_bc_mcp_oauth_revoke_grant', array( __CLASS__, 'admin_revoke_grant' ) );
-		add_action( 'admin_post_bc_mcp_oauth_revoke_all', array( __CLASS__, 'admin_revoke_all' ) );
+		add_action( 'admin_post_jh_mcp_oauth_revoke_grant', array( __CLASS__, 'admin_revoke_grant' ) );
+		add_action( 'admin_post_jh_mcp_oauth_revoke_all', array( __CLASS__, 'admin_revoke_all' ) );
 	}
 
 	/**
@@ -93,7 +93,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return bool
 	 */
 	public static function enabled() {
-		return BC_MCP_Abilities_Server::enabled() && '1' === (string) get_option( self::OPTION, '0' ) && is_ssl();
+		return JH_MCP_Integration_Server::enabled() && '1' === (string) get_option( self::OPTION, '0' ) && is_ssl();
 	}
 
 	/**
@@ -102,7 +102,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return string
 	 */
 	public static function issuer() {
-		return untrailingslashit( home_url( '/bc-mcp' ) );
+		return untrailingslashit( home_url( '/jh-mcp' ) );
 	}
 
 	/**
@@ -111,7 +111,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return string
 	 */
 	public static function resource_metadata_path() {
-		return '.well-known/oauth-protected-resource/' . trim( rest_get_url_prefix(), '/' ) . '/bc-mcp/v1/server';
+		return '.well-known/oauth-protected-resource/' . trim( rest_get_url_prefix(), '/' ) . '/jh-mcp/v1/server';
 	}
 
 	/**
@@ -120,10 +120,10 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return void
 	 */
 	public static function rewrite() {
-		add_rewrite_rule( '^' . str_replace( '.', '\\.', self::resource_metadata_path() ) . '/?$', 'index.php?bc_mcp_oauth_route=protected', 'top' );
-		add_rewrite_rule( '^\.well-known/oauth-authorization-server/bc-mcp/?$', 'index.php?bc_mcp_oauth_route=metadata', 'top' );
-		add_rewrite_rule( '^bc-mcp/\.well-known/oauth-authorization-server/?$', 'index.php?bc_mcp_oauth_route=metadata', 'top' );
-		add_rewrite_rule( '^bc-mcp/oauth/(authorize|token|register|revoke)/?$', 'index.php?bc_mcp_oauth_route=$matches[1]', 'top' );
+		add_rewrite_rule( '^' . str_replace( '.', '\\.', self::resource_metadata_path() ) . '/?$', 'index.php?jh_mcp_oauth_route=protected', 'top' );
+		add_rewrite_rule( '^\.well-known/oauth-authorization-server/jh-mcp/?$', 'index.php?jh_mcp_oauth_route=metadata', 'top' );
+		add_rewrite_rule( '^jh-mcp/\.well-known/oauth-authorization-server/?$', 'index.php?jh_mcp_oauth_route=metadata', 'top' );
+		add_rewrite_rule( '^jh-mcp/oauth/(authorize|token|register|revoke)/?$', 'index.php?jh_mcp_oauth_route=$matches[1]', 'top' );
 	}
 
 	/**
@@ -133,7 +133,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return string[]
 	 */
 	public static function query_vars( $vars ) {
-		$vars[] = 'bc_mcp_oauth_route';
+		$vars[] = 'jh_mcp_oauth_route';
 		return $vars;
 	}
 
@@ -143,11 +143,11 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return void
 	 */
 	public static function maybe_flush() {
-		if ( self::REWRITE_VERSION === (string) get_option( 'bc_mcp_oauth_rewrite_version', '0' ) ) {
+		if ( self::REWRITE_VERSION === (string) get_option( 'jh_mcp_oauth_rewrite_version', '0' ) ) {
 			return;
 		}
 		flush_rewrite_rules( false );
-		update_option( 'bc_mcp_oauth_rewrite_version', self::REWRITE_VERSION, false );
+		update_option( 'jh_mcp_oauth_rewrite_version', self::REWRITE_VERSION, false );
 	}
 
 	/**
@@ -160,7 +160,7 @@ final class BC_MCP_Abilities_OAuth {
 	public static function activate() {
 		self::rewrite();
 		flush_rewrite_rules( false );
-		update_option( 'bc_mcp_oauth_rewrite_version', self::REWRITE_VERSION, false );
+		update_option( 'jh_mcp_oauth_rewrite_version', self::REWRITE_VERSION, false );
 	}
 
 	/**
@@ -169,9 +169,9 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return void
 	 */
 	public static function deactivate() {
-		wp_clear_scheduled_hook( 'bc_mcp_prune_activity' );
-		wp_unschedule_hook( 'bc_mcp_oauth_remove_lock' );
-		delete_option( 'bc_mcp_oauth_rewrite_version' );
+		wp_clear_scheduled_hook( 'jh_mcp_prune_activity' );
+		wp_unschedule_hook( 'jh_mcp_oauth_remove_lock' );
+		delete_option( 'jh_mcp_oauth_rewrite_version' );
 		// Rules registered during this request would survive a flush, so let
 		// WordPress rebuild them on the next request without this plugin.
 		delete_option( 'rewrite_rules' );
@@ -217,7 +217,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return void
 	 */
 	public static function route() {
-		$route = get_query_var( 'bc_mcp_oauth_route', '' );
+		$route = get_query_var( 'jh_mcp_oauth_route', '' );
 		if ( ! is_string( $route ) || ! in_array( $route, array( 'protected', 'metadata', 'register', 'authorize', 'token', 'revoke' ), true ) ) {
 			return;
 		}
@@ -261,7 +261,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return string
 	 */
 	public static function authorize_url() {
-		return home_url( '/bc-mcp/oauth/authorize' );
+		return home_url( '/jh-mcp/oauth/authorize' );
 	}
 
 	/**
@@ -273,9 +273,9 @@ final class BC_MCP_Abilities_OAuth {
 		return array(
 			'issuer'                                => self::issuer(),
 			'authorization_endpoint'                => self::authorize_url(),
-			'token_endpoint'                        => home_url( '/bc-mcp/oauth/token' ),
-			'registration_endpoint'                 => home_url( '/bc-mcp/oauth/register' ),
-			'revocation_endpoint'                   => home_url( '/bc-mcp/oauth/revoke' ),
+			'token_endpoint'                        => home_url( '/jh-mcp/oauth/token' ),
+			'registration_endpoint'                 => home_url( '/jh-mcp/oauth/register' ),
+			'revocation_endpoint'                   => home_url( '/jh-mcp/oauth/revoke' ),
 			'response_types_supported'              => array( 'code' ),
 			'grant_types_supported'                 => array( 'authorization_code', 'refresh_token' ),
 			'code_challenge_methods_supported'      => array( 'S256' ),
@@ -296,7 +296,7 @@ final class BC_MCP_Abilities_OAuth {
 		}
 		$response = new WP_REST_Response(
 			array(
-				'resource'                 => BC_MCP_Abilities_Server::endpoint(),
+				'resource'                 => JH_MCP_Integration_Server::endpoint(),
 				'authorization_servers'    => array( self::issuer() ),
 				'bearer_methods_supported' => array( 'header' ),
 				'scopes_supported'         => array( 'mcp', 'offline_access' ),
@@ -477,7 +477,7 @@ final class BC_MCP_Abilities_OAuth {
 		}
 
 		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$rate    = 'bc_mcp_reg_rate_' . hash( 'sha256', $address );
+		$rate    = 'jh_mcp_reg_rate_' . hash( 'sha256', $address );
 		$count   = (int) get_transient( $rate );
 		if ( $count >= 10 ) {
 			self::fail( 'rate_limited', 429 );
@@ -502,7 +502,7 @@ final class BC_MCP_Abilities_OAuth {
 			}
 			unset( $clients[ $oldest ] );
 		}
-		$id             = 'bc_' . bin2hex( random_bytes( 24 ) );
+		$id             = 'jh_' . bin2hex( random_bytes( 24 ) );
 		$name           = sanitize_text_field( (string) ( is_string( $body['client_name'] ?? null ) ? $body['client_name'] : 'ChatGPT' ) );
 		$clients[ $id ] = array(
 			'redirect_uris' => array_values( $body['redirect_uris'] ),
@@ -760,15 +760,15 @@ final class BC_MCP_Abilities_OAuth {
 	 */
 	public static function admin_revoke_grant() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You cannot manage AI connections.', 'bc-mcp-abilities' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You cannot manage AI connections.', 'wordpress-ai-mcp-integration' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( 'bc_mcp_oauth_revoke_grant' );
+		check_admin_referer( 'jh_mcp_oauth_revoke_grant' );
 		$user_id  = isset( $_POST['user_id'] ) ? absint( wp_unslash( $_POST['user_id'] ) ) : 0;
 		$grant_id = isset( $_POST['grant_id'] ) ? sanitize_key( wp_unslash( $_POST['grant_id'] ) ) : '';
 		if ( $user_id && $grant_id ) {
 			self::revoke_grant( $user_id, $grant_id );
 		}
-		wp_safe_redirect( add_query_arg( 'page', 'bc-mcp-abilities', admin_url( 'options-general.php' ) ) . '#bc-panel-connections' );
+		wp_safe_redirect( add_query_arg( 'page', 'wordpress-ai-mcp-integration', admin_url( 'options-general.php' ) ) . '#jh-panel-connections' );
 		exit;
 	}
 
@@ -779,12 +779,12 @@ final class BC_MCP_Abilities_OAuth {
 	 */
 	public static function admin_revoke_all() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You cannot manage AI connections.', 'bc-mcp-abilities' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You cannot manage AI connections.', 'wordpress-ai-mcp-integration' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( 'bc_mcp_oauth_revoke_all' );
+		check_admin_referer( 'jh_mcp_oauth_revoke_all' );
 		self::revoke_all();
 		delete_option( self::CLIENTS_OPTION );
-		wp_safe_redirect( add_query_arg( 'page', 'bc-mcp-abilities', admin_url( 'options-general.php' ) ) . '#bc-panel-connections' );
+		wp_safe_redirect( add_query_arg( 'page', 'wordpress-ai-mcp-integration', admin_url( 'options-general.php' ) ) . '#jh-panel-connections' );
 		exit;
 	}
 
@@ -814,7 +814,7 @@ final class BC_MCP_Abilities_OAuth {
 		if ( ! isset( $clients[ $client_id ] ) || ! in_array( $redirect, (array) ( $clients[ $client_id ]['redirect_uris'] ?? array() ), true ) || ! self::allowed_redirect( $redirect ) ) {
 			return new WP_Error( 'invalid_client' );
 		}
-		if ( 'code' !== $response || 'S256' !== $method || ! preg_match( '/^[a-zA-Z0-9_-]{43}$/', $challenge ) || BC_MCP_Abilities_Server::endpoint() !== $resource ) {
+		if ( 'code' !== $response || 'S256' !== $method || ! preg_match( '/^[a-zA-Z0-9_-]{43}$/', $challenge ) || JH_MCP_Integration_Server::endpoint() !== $resource ) {
 			return new WP_Error( 'invalid_request' );
 		}
 		$scopes = array_values( array_filter( preg_split( '/\s+/', $scope ) ) );
@@ -867,7 +867,7 @@ final class BC_MCP_Abilities_OAuth {
 	private static function client_redirect( $auth, $parameters ) {
 		$url = add_query_arg( rawurlencode_deep( $parameters ), $auth['redirect_uri'] );
 		// Only redirect to the exact URI that was validated against the registration record.
-		wp_redirect( esc_url_raw( $url ), 302, 'BC MCP OAuth' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Exact registered HTTPS ChatGPT callback.
+		wp_redirect( esc_url_raw( $url ), 302, 'Jobayer MCP OAuth' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Exact registered HTTPS ChatGPT callback.
 		exit;
 	}
 
@@ -910,10 +910,10 @@ final class BC_MCP_Abilities_OAuth {
 		}
 		if ( $is_post ) {
 			$nonce = self::field( '_wpnonce', self::submitted() );
-			if ( ! wp_verify_nonce( $nonce, 'bc_mcp_oauth_consent_' . $auth['client_id'] ) ) {
+			if ( ! wp_verify_nonce( $nonce, 'jh_mcp_oauth_consent_' . $auth['client_id'] ) ) {
 				self::fail( 'invalid_request', 403 );
 			}
-			$choice = self::field( 'bc_decision', self::submitted() );
+			$choice = self::field( 'jh_decision', self::submitted() );
 			if ( 'approve' !== $choice ) {
 				self::trace( 'authorization', 'denied' );
 				self::client_redirect(
@@ -927,7 +927,7 @@ final class BC_MCP_Abilities_OAuth {
 			}
 			$code = bin2hex( random_bytes( 32 ) );
 			set_transient(
-				'bc_mcp_auth_code_' . hash( 'sha256', $code ),
+				'jh_mcp_auth_code_' . hash( 'sha256', $code ),
 				array(
 					'auth'    => $auth,
 					'user_id' => get_current_user_id(),
@@ -957,7 +957,7 @@ final class BC_MCP_Abilities_OAuth {
 			<meta charset="utf-8">
 			<meta name="viewport" content="width=device-width,initial-scale=1">
 			<meta name="robots" content="noindex,nofollow">
-			<title><?php esc_html_e( 'Authorize BC MCP Abilities', 'bc-mcp-abilities' ); ?></title>
+			<title><?php esc_html_e( 'Authorize WordPress AI MCP Integration', 'wordpress-ai-mcp-integration' ); ?></title>
 			<style>
 				body{background:#f6f7f7;color:#1d2327;font:16px/1.6 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;margin:0;padding:40px 18px}
 				main{max-width:560px;margin:5vh auto;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:32px}
@@ -968,31 +968,31 @@ final class BC_MCP_Abilities_OAuth {
 			</style>
 		</head>
 		<body><main>
-		<h1><?php esc_html_e( 'Connect an AI assistant to this website', 'bc-mcp-abilities' ); ?></h1>
+		<h1><?php esc_html_e( 'Connect an AI assistant to this website', 'wordpress-ai-mcp-integration' ); ?></h1>
 		<p>
 			<?php
 			printf(
 				/* translators: 1: OAuth client name, 2: site name. */
-				esc_html__( '%1$s is requesting permission to use WordPress abilities on %2$s as your signed-in user.', 'bc-mcp-abilities' ),
+				esc_html__( '%1$s is requesting permission to use WordPress abilities on %2$s as your signed-in user.', 'wordpress-ai-mcp-integration' ),
 				'<strong>' . esc_html( (string) ( $client['client_name'] ?? 'ChatGPT' ) ) . '</strong>',
 				'<strong>' . esc_html( get_bloginfo( 'name' ) ) . '</strong>'
 			);
 			?>
 		</p>
 		<dl>
-			<dt><?php esc_html_e( 'Signed in as', 'bc-mcp-abilities' ); ?></dt>
+			<dt><?php esc_html_e( 'Signed in as', 'wordpress-ai-mcp-integration' ); ?></dt>
 			<dd><?php echo esc_html( $user->display_name . ' (' . $user->user_login . ')' ); ?></dd>
-			<dt><?php esc_html_e( 'Website', 'bc-mcp-abilities' ); ?></dt>
+			<dt><?php esc_html_e( 'Website', 'wordpress-ai-mcp-integration' ); ?></dt>
 			<dd><?php echo esc_html( home_url( '/' ) ); ?></dd>
-			<dt><?php esc_html_e( 'Returns to', 'bc-mcp-abilities' ); ?></dt>
+			<dt><?php esc_html_e( 'Returns to', 'wordpress-ai-mcp-integration' ); ?></dt>
 			<dd><code><?php echo esc_html( $auth['redirect_uri'] ); ?></code></dd>
-			<dt><?php esc_html_e( 'Client registered', 'bc-mcp-abilities' ); ?></dt>
+			<dt><?php esc_html_e( 'Client registered', 'wordpress-ai-mcp-integration' ); ?></dt>
 			<dd><?php echo esc_html( $created ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $created ) : '—' ); ?></dd>
-			<dt><?php esc_html_e( 'Requested access', 'bc-mcp-abilities' ); ?></dt>
+			<dt><?php esc_html_e( 'Requested access', 'wordpress-ai-mcp-integration' ); ?></dt>
 			<dd><?php echo esc_html( $auth['scope'] ); ?></dd>
 		</dl>
-		<p class="warn"><?php esc_html_e( 'Only approve if you started this connection yourself, just now, from your AI assistant. If you did not, choose Deny.', 'bc-mcp-abilities' ); ?></p>
-		<p class="note"><?php esc_html_e( 'Your existing WordPress permissions still apply. Write abilities remain disabled unless the site administrator enables them individually. An administrator can disconnect assistants at any time.', 'bc-mcp-abilities' ); ?></p>
+		<p class="warn"><?php esc_html_e( 'Only approve if you started this connection yourself, just now, from your AI assistant. If you did not, choose Deny.', 'wordpress-ai-mcp-integration' ); ?></p>
+		<p class="note"><?php esc_html_e( 'Your existing WordPress permissions still apply. Write abilities remain disabled unless the site administrator enables them individually. An administrator can disconnect assistants at any time.', 'wordpress-ai-mcp-integration' ); ?></p>
 		<form method="post" action="<?php echo esc_url( self::authorize_url() ); ?>">
 			<?php
 			foreach ( array( 'client_id', 'redirect_uri', 'resource', 'scope', 'state' ) as $field ) {
@@ -1002,11 +1002,11 @@ final class BC_MCP_Abilities_OAuth {
 			<input type="hidden" name="response_type" value="code">
 			<input type="hidden" name="code_challenge" value="<?php echo esc_attr( $auth['challenge'] ); ?>">
 			<input type="hidden" name="code_challenge_method" value="S256">
-			<?php wp_nonce_field( 'bc_mcp_oauth_consent_' . $auth['client_id'] ); ?>
-			<button class="allow" type="submit" name="bc_decision" value="approve"><?php esc_html_e( 'Authorize', 'bc-mcp-abilities' ); ?></button>
-			<button class="deny" type="submit" name="bc_decision" value="deny"><?php esc_html_e( 'Deny', 'bc-mcp-abilities' ); ?></button>
+			<?php wp_nonce_field( 'jh_mcp_oauth_consent_' . $auth['client_id'] ); ?>
+			<button class="allow" type="submit" name="jh_decision" value="approve"><?php esc_html_e( 'Authorize', 'wordpress-ai-mcp-integration' ); ?></button>
+			<button class="deny" type="submit" name="jh_decision" value="deny"><?php esc_html_e( 'Deny', 'wordpress-ai-mcp-integration' ); ?></button>
 		</form>
-		<p class="note"><a href="<?php echo esc_url( wp_logout_url( self::authorization_request_url( $auth ) ) ); ?>"><?php esc_html_e( 'Not you? Sign in as a different user', 'bc-mcp-abilities' ); ?></a></p>
+		<p class="note"><a href="<?php echo esc_url( wp_logout_url( self::authorization_request_url( $auth ) ) ); ?>"><?php esc_html_e( 'Not you? Sign in as a different user', 'wordpress-ai-mcp-integration' ); ?></a></p>
 		</main></body></html>
 		<?php
 		exit;
@@ -1023,7 +1023,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return bool
 	 */
 	public static function valid_token_resource( $requested, $granted ) {
-		if ( ! is_string( $requested ) || ! is_string( $granted ) || BC_MCP_Abilities_Server::endpoint() !== $granted ) {
+		if ( ! is_string( $requested ) || ! is_string( $granted ) || JH_MCP_Integration_Server::endpoint() !== $granted ) {
 			return false;
 		}
 		return '' === $requested || hash_equals( $granted, $requested );
@@ -1047,7 +1047,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return void
 	 */
 	public static function trace( $event, $result, $context = array() ) {
-		if ( '1' !== (string) get_option( 'bc_mcp_oauth_debug_enabled', '0' ) ) {
+		if ( '1' !== (string) get_option( 'jh_mcp_oauth_debug_enabled', '0' ) ) {
 			return;
 		}
 
@@ -1068,7 +1068,7 @@ final class BC_MCP_Abilities_OAuth {
 			}
 		}
 
-		$events   = get_option( 'bc_mcp_oauth_debug_events', array() );
+		$events   = get_option( 'jh_mcp_oauth_debug_events', array() );
 		$events   = is_array( $events ) ? $events : array();
 		$events   = array_values(
 			array_filter(
@@ -1079,7 +1079,7 @@ final class BC_MCP_Abilities_OAuth {
 			)
 		);
 		$events[] = $entry;
-		update_option( 'bc_mcp_oauth_debug_events', array_slice( $events, -self::DEBUG_MAX_EVENTS ), false );
+		update_option( 'jh_mcp_oauth_debug_events', array_slice( $events, -self::DEBUG_MAX_EVENTS ), false );
 	}
 
 	/**
@@ -1116,7 +1116,7 @@ final class BC_MCP_Abilities_OAuth {
 			'scope'    => $auth['scope'],
 			'grant'    => (string) $grant_id,
 		);
-		set_transient( 'bc_mcp_access_' . hash( 'sha256', $access ), $record, $expiry );
+		set_transient( 'jh_mcp_access_' . hash( 'sha256', $access ), $record, $expiry );
 		$result = array(
 			'access_token' => $access,
 			'token_type'   => 'Bearer',
@@ -1125,7 +1125,7 @@ final class BC_MCP_Abilities_OAuth {
 		);
 		if ( false !== strpos( ' ' . $auth['scope'] . ' ', ' offline_access ' ) ) {
 			$refresh = bin2hex( random_bytes( 32 ) );
-			set_transient( 'bc_mcp_refresh_' . hash( 'sha256', $refresh ), $record, self::REFRESH_TTL );
+			set_transient( 'jh_mcp_refresh_' . hash( 'sha256', $refresh ), $record, self::REFRESH_TTL );
 			$result['refresh_token'] = $refresh;
 		}
 		self::touch_grant( $user_id, $grant_id );
@@ -1145,13 +1145,13 @@ final class BC_MCP_Abilities_OAuth {
 	 */
 	private static function consume_lock( $hash ) {
 		global $wpdb;
-		$key = 'bc_mcp_used_' . $hash;
+		$key = 'jh_mcp_used_' . $hash;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic single-use claim; must bypass the options cache.
 		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $key, (string) time() ) );
 		if ( 1 !== (int) $wpdb->rows_affected ) {
 			return false;
 		}
-		wp_schedule_single_event( time() + 600, 'bc_mcp_oauth_remove_lock', array( $key ) );
+		wp_schedule_single_event( time() + 600, 'jh_mcp_oauth_remove_lock', array( $key ) );
 		return true;
 	}
 
@@ -1164,7 +1164,7 @@ final class BC_MCP_Abilities_OAuth {
 	private static function lock_age( $hash ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the atomic claim written above.
-		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'bc_mcp_used_' . $hash ) );
+		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'jh_mcp_used_' . $hash ) );
 		return null === $value ? null : max( 0, time() - (int) $value );
 	}
 
@@ -1194,7 +1194,7 @@ final class BC_MCP_Abilities_OAuth {
 	 * @return void
 	 */
 	public static function remove_lock( $key ) {
-		if ( is_string( $key ) && 0 === strpos( $key, 'bc_mcp_used_' ) ) {
+		if ( is_string( $key ) && 0 === strpos( $key, 'jh_mcp_used_' ) ) {
 			delete_option( $key );
 		}
 	}
@@ -1224,7 +1224,7 @@ final class BC_MCP_Abilities_OAuth {
 			self::trace( 'token', 'invalid_client' );
 			self::fail( 'invalid_client' );
 		}
-		if ( '' !== $uri && BC_MCP_Abilities_Server::endpoint() !== $uri ) {
+		if ( '' !== $uri && JH_MCP_Integration_Server::endpoint() !== $uri ) {
 			self::trace( 'token', 'invalid_resource' );
 			self::fail( 'invalid_target' );
 		}
@@ -1232,7 +1232,7 @@ final class BC_MCP_Abilities_OAuth {
 		if ( 'authorization_code' === $grant ) {
 			$code   = self::field( 'code', self::submitted() );
 			$hash   = hash( 'sha256', $code );
-			$key    = 'bc_mcp_auth_code_' . $hash;
+			$key    = 'jh_mcp_auth_code_' . $hash;
 			$stored = get_transient( $key );
 			if ( is_array( $stored ) && ! empty( $stored['used'] ) ) {
 				// RFC 6749 §4.1.2: a code presented again after it was redeemed
@@ -1284,7 +1284,7 @@ final class BC_MCP_Abilities_OAuth {
 		if ( 'refresh_token' === $grant ) {
 			$refresh = self::field( 'refresh_token', self::submitted() );
 			$hash    = hash( 'sha256', $refresh );
-			$key     = 'bc_mcp_refresh_' . $hash;
+			$key     = 'jh_mcp_refresh_' . $hash;
 			$stored  = get_transient( $key );
 			if ( ! is_array( $stored ) || ( $stored['client'] ?? '' ) !== $client ) {
 				self::trace( 'refresh', 'invalid_grant' );
@@ -1354,11 +1354,11 @@ final class BC_MCP_Abilities_OAuth {
 			self::json( array() );
 		}
 		$hash = hash( 'sha256', $token );
-		foreach ( array( 'bc_mcp_access_', 'bc_mcp_refresh_' ) as $prefix ) {
+		foreach ( array( 'jh_mcp_access_', 'jh_mcp_refresh_' ) as $prefix ) {
 			$entry = get_transient( $prefix . $hash );
 			if ( is_array( $entry ) && ( $entry['client'] ?? '' ) === $client ) {
 				delete_transient( $prefix . $hash );
-				if ( 'bc_mcp_refresh_' === $prefix && empty( $entry['used'] ) ) {
+				if ( 'jh_mcp_refresh_' === $prefix && empty( $entry['used'] ) ) {
 					self::revoke_grant( absint( $entry['user_id'] ?? 0 ), (string) ( $entry['grant'] ?? '' ) );
 				}
 				self::trace( 'revoke', 'revoked' );
@@ -1375,39 +1375,39 @@ final class BC_MCP_Abilities_OAuth {
 	 */
 	public static function bearer_user( $header ) {
 		if ( ! self::enabled() ) {
-			return new WP_Error( 'bc_mcp_oauth_disabled' );
+			return new WP_Error( 'jh_mcp_oauth_disabled' );
 		}
 		if ( ! is_string( $header ) || '' === trim( $header ) ) {
-			return new WP_Error( 'bc_mcp_oauth_missing' );
+			return new WP_Error( 'jh_mcp_oauth_missing' );
 		}
 		if ( ! preg_match( '/^Bearer ([a-f0-9]{64})$/i', trim( $header ), $match ) ) {
-			return new WP_Error( 'bc_mcp_oauth_malformed' );
+			return new WP_Error( 'jh_mcp_oauth_malformed' );
 		}
-		$record = get_transient( 'bc_mcp_access_' . hash( 'sha256', strtolower( $match[1] ) ) );
+		$record = get_transient( 'jh_mcp_access_' . hash( 'sha256', strtolower( $match[1] ) ) );
 		if ( ! is_array( $record ) ) {
-			return new WP_Error( 'bc_mcp_oauth_unknown' );
+			return new WP_Error( 'jh_mcp_oauth_unknown' );
 		}
 		// A stored token alone is not enough: the issuing client must still
 		// exist in this installation's OAuth client registry. This also makes
 		// tokens from a previously uninstalled instance unusable after reinstall.
 		$client_id = isset( $record['client'] ) && is_string( $record['client'] ) ? $record['client'] : '';
 		if ( '' === $client_id || ! isset( self::clients()[ $client_id ] ) ) {
-			return new WP_Error( 'bc_mcp_oauth_client_removed' );
+			return new WP_Error( 'jh_mcp_oauth_client_removed' );
 		}
-		if ( ( $record['resource'] ?? '' ) !== BC_MCP_Abilities_Server::endpoint() ) {
-			return new WP_Error( 'bc_mcp_oauth_wrong_target' );
+		if ( ( $record['resource'] ?? '' ) !== JH_MCP_Integration_Server::endpoint() ) {
+			return new WP_Error( 'jh_mcp_oauth_wrong_target' );
 		}
 		if ( ! in_array( 'mcp', explode( ' ', (string) ( $record['scope'] ?? '' ) ), true ) ) {
-			return new WP_Error( 'bc_mcp_oauth_scope' );
+			return new WP_Error( 'jh_mcp_oauth_scope' );
 		}
 		$id = isset( $record['user_id'] ) ? absint( $record['user_id'] ) : 0;
 		if ( ! $id || ! get_userdata( $id ) || ! user_can( $id, 'edit_posts' ) ) {
-			return new WP_Error( 'bc_mcp_oauth_denied' );
+			return new WP_Error( 'jh_mcp_oauth_denied' );
 		}
 		// The grant is the revocation handle: password changes, role changes,
 		// admin disconnects and refresh-token replay all remove it.
 		if ( ! self::grant_valid( $id, (string) ( $record['grant'] ?? '' ), $client_id ) ) {
-			return new WP_Error( 'bc_mcp_oauth_revoked' );
+			return new WP_Error( 'jh_mcp_oauth_revoked' );
 		}
 		return $id;
 	}

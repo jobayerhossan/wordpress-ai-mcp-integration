@@ -2,7 +2,7 @@
 /**
  * Media upload and SEO abilities.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Register optional integration abilities.
  */
-final class BC_MCP_Abilities_Integrations {
+final class JH_MCP_Integration_Integrations {
 	/**
 	 * Rank Math metadata keys supported by this integration.
 	 *
@@ -36,10 +36,10 @@ final class BC_MCP_Abilities_Integrations {
 		);
 		$str = array( 'type' => 'string' );
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'rank-math-read',
-			__( 'Read Rank Math SEO Fields', 'bc-mcp-abilities' ),
-			__( 'Read existing Rank Math metadata and its revision token for a post or page.', 'bc-mcp-abilities' ),
+			__( 'Read Rank Math SEO Fields', 'wordpress-ai-mcp-integration' ),
+			__( 'Read existing Rank Math metadata and its revision token for a post or page.', 'wordpress-ai-mcp-integration' ),
 			array(
 				'type'                 => 'object',
 				'properties'           => array( 'post_id' => $int ),
@@ -49,10 +49,10 @@ final class BC_MCP_Abilities_Integrations {
 			array( __CLASS__, 'rank_math_read' )
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'rank-math-update',
-			__( 'Update Rank Math SEO Fields', 'bc-mcp-abilities' ),
-			__( 'Update only explicitly supplied Rank Math fields using a metadata revision token.', 'bc-mcp-abilities' ),
+			__( 'Update Rank Math SEO Fields', 'wordpress-ai-mcp-integration' ),
+			__( 'Update only explicitly supplied Rank Math fields using a metadata revision token.', 'wordpress-ai-mcp-integration' ),
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -69,10 +69,10 @@ final class BC_MCP_Abilities_Integrations {
 			false
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'upload-image',
-			__( 'Upload Image to Media Library', 'bc-mcp-abilities' ),
-			__( 'Download a validated public HTTPS image and add it to WordPress Media Library (maximum 8 MB).', 'bc-mcp-abilities' ),
+			__( 'Upload Image to Media Library', 'wordpress-ai-mcp-integration' ),
+			__( 'Download a validated public HTTPS image and add it to WordPress Media Library (maximum 8 MB).', 'wordpress-ai-mcp-integration' ),
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -116,7 +116,7 @@ final class BC_MCP_Abilities_Integrations {
 	private static function allowed_post( $post_id ) {
 		$post = get_post( absint( $post_id ) );
 		if ( ! $post || ! in_array( $post->post_type, array( 'post', 'page' ), true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new WP_Error( 'bc_mcp_post_denied', __( 'Post is unavailable or editing is not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_post_denied', __( 'Post is unavailable or editing is not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return $post;
 	}
@@ -147,7 +147,7 @@ final class BC_MCP_Abilities_Integrations {
 	 */
 	public static function rank_math_read( $input ) {
 		if ( ! defined( 'RANK_MATH_VERSION' ) ) {
-			return new WP_Error( 'bc_mcp_rank_math_missing', __( 'Rank Math is not active.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_rank_math_missing', __( 'Rank Math is not active.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$post = self::allowed_post( $input['post_id'] );
 		if ( is_wp_error( $post ) ) {
@@ -164,7 +164,7 @@ final class BC_MCP_Abilities_Integrations {
 	 */
 	public static function rank_math_update( $input ) {
 		if ( ! defined( 'RANK_MATH_VERSION' ) ) {
-			return new WP_Error( 'bc_mcp_rank_math_missing', __( 'Rank Math is not active.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_rank_math_missing', __( 'Rank Math is not active.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$post = self::allowed_post( $input['post_id'] );
 		if ( is_wp_error( $post ) ) {
@@ -172,7 +172,7 @@ final class BC_MCP_Abilities_Integrations {
 		}
 		$existing = self::rank_math_state( $post->ID );
 		if ( ! hash_equals( $existing['revision'], (string) $input['expected_revision'] ) ) {
-			return new WP_Error( 'bc_mcp_rank_math_conflict', __( 'SEO fields changed. Read them again before saving.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_rank_math_conflict', __( 'SEO fields changed. Read them again before saving.', 'wordpress-ai-mcp-integration' ) );
 		}
 
 		$fields  = array(
@@ -183,9 +183,9 @@ final class BC_MCP_Abilities_Integrations {
 		$pending = array();
 		foreach ( $fields as $field => $key ) {
 			if ( array_key_exists( $field, $input ) ) {
-				$value = BC_MCP_Abilities::plain_text( $input[ $field ] );
+				$value = JH_MCP_Integration::plain_text( $input[ $field ] );
 				if ( strlen( $value ) > 1000 ) {
-					return new WP_Error( 'bc_mcp_rank_math_length', __( 'SEO field exceeds the 1000-byte limit.', 'bc-mcp-abilities' ) );
+					return new WP_Error( 'jh_mcp_rank_math_length', __( 'SEO field exceeds the 1000-byte limit.', 'wordpress-ai-mcp-integration' ) );
 				}
 				$pending[ $key ] = $value;
 			}
@@ -197,7 +197,7 @@ final class BC_MCP_Abilities_Integrations {
 			}
 		}
 		if ( 0 === $updates ) {
-			return new WP_Error( 'bc_mcp_rank_math_empty', __( 'Supply at least one SEO field.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_rank_math_empty', __( 'Supply at least one SEO field.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return self::ok( self::rank_math_state( $post->ID ) );
 	}
@@ -210,12 +210,12 @@ final class BC_MCP_Abilities_Integrations {
 	 */
 	public static function upload_image( $input ) {
 		if ( ! current_user_can( 'upload_files' ) ) {
-			return new WP_Error( 'bc_mcp_upload_denied', __( 'Media uploads are not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_upload_denied', __( 'Media uploads are not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$url   = isset( $input['source_url'] ) ? esc_url_raw( (string) $input['source_url'] ) : '';
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || ! wp_http_validate_url( $url ) ) {
-			return new WP_Error( 'bc_mcp_upload_url', __( 'Provide a public HTTPS image URL.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_upload_url', __( 'Provide a public HTTPS image URL.', 'wordpress-ai-mcp-integration' ) );
 		}
 
 		$parent_id = isset( $input['post_id'] ) ? absint( $input['post_id'] ) : 0;
@@ -230,9 +230,9 @@ final class BC_MCP_Abilities_Integrations {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$tmp = wp_tempnam( 'bc-mcp-image' );
+		$tmp = wp_tempnam( 'jh-mcp-image' );
 		if ( ! $tmp ) {
-			return new WP_Error( 'bc_mcp_upload_temp', __( 'Could not prepare a temporary file.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_upload_temp', __( 'Could not prepare a temporary file.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$max_bytes = 8 * 1024 * 1024;
 		$response  = wp_safe_remote_get(
@@ -248,12 +248,12 @@ final class BC_MCP_Abilities_Integrations {
 		);
 		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			wp_delete_file( $tmp );
-			return new WP_Error( 'bc_mcp_upload_fetch', __( 'Image download failed; redirects are not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_upload_fetch', __( 'Image download failed; redirects are not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$size = filesize( $tmp );
 		if ( ! $size || $size > $max_bytes ) {
 			wp_delete_file( $tmp );
-			return new WP_Error( 'bc_mcp_upload_size', __( 'Downloaded image is empty or larger than 8 MB.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_upload_size', __( 'Downloaded image is empty or larger than 8 MB.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$allowed = array(
 			'image/jpeg' => 'jpg',
@@ -264,7 +264,7 @@ final class BC_MCP_Abilities_Integrations {
 		$mime    = wp_get_image_mime( $tmp );
 		if ( ! isset( $allowed[ $mime ] ) ) {
 			wp_delete_file( $tmp );
-			return new WP_Error( 'bc_mcp_upload_type', __( 'Only JPEG, PNG, WebP and GIF images are supported.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_upload_type', __( 'Only JPEG, PNG, WebP and GIF images are supported.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$name      = isset( $input['filename'] ) ? sanitize_file_name( $input['filename'] ) : 'ai-image';
 		$base      = sanitize_title( pathinfo( $name, PATHINFO_FILENAME ) );

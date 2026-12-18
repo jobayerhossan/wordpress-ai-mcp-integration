@@ -4,7 +4,7 @@
  *
  * No unrestricted layout JSON writes, code widgets or arbitrary settings.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Safe Elementor content editing, structure changes and diagnostics.
  */
-final class BC_MCP_Abilities_Elementor_Agent {
+final class JH_MCP_Integration_Elementor_Agent {
 
 	/**
 	 * Maximum element count in an Elementor document.
@@ -58,10 +58,10 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			'maximum' => 1500,
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-validate-json',
-			__( 'Validate Elementor Template JSON', 'bc-mcp-abilities' ),
-			__( 'Check the structure of an Elementor JSON template; never imports or executes its contents.', 'bc-mcp-abilities' ),
+			__( 'Validate Elementor Template JSON', 'wordpress-ai-mcp-integration' ),
+			__( 'Check the structure of an Elementor JSON template; never imports or executes its contents.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'template_json' => array(
@@ -75,18 +75,18 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			array( __CLASS__, 'validate_json' )
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-export-json',
-			__( 'Export Elementor Template JSON', 'bc-mcp-abilities' ),
-			__( 'Read and export an editable Elementor document in portable JSON format, bounded to 1 MB.', 'bc-mcp-abilities' ),
+			__( 'Export Elementor Template JSON', 'wordpress-ai-mcp-integration' ),
+			__( 'Read and export an editable Elementor document in portable JSON format, bounded to 1 MB.', 'wordpress-ai-mcp-integration' ),
 			self::schema( array( 'post_id' => $int ), array( 'post_id' ) ),
 			array( __CLASS__, 'export_json' )
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-create-document',
-			__( 'Create Elementor Draft Document', 'bc-mcp-abilities' ),
-			__( 'Create an empty draft post or page and initialize Elementor via its document API.', 'bc-mcp-abilities' ),
+			__( 'Create Elementor Draft Document', 'wordpress-ai-mcp-integration' ),
+			__( 'Create an empty draft post or page and initialize Elementor via its document API.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_type' => array(
@@ -105,10 +105,10 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			false
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-update-settings',
-			__( 'Update Safe Elementor Widget Settings', 'bc-mcp-abilities' ),
-			__( 'Merge allowlisted content and alignment settings into one widget with revision check and undo.', 'bc-mcp-abilities' ),
+			__( 'Update Safe Elementor Widget Settings', 'wordpress-ai-mcp-integration' ),
+			__( 'Merge allowlisted content and alignment settings into one widget with revision check and undo.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_id'           => $int,
@@ -122,10 +122,10 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			false
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-add-element',
-			__( 'Add Safe Elementor Element', 'bc-mcp-abilities' ),
-			__( 'Insert a supported native widget or container, never code/HTML widgets, with revision protection and undo.', 'bc-mcp-abilities' ),
+			__( 'Add Safe Elementor Element', 'wordpress-ai-mcp-integration' ),
+			__( 'Insert a supported native widget or container, never code/HTML widgets, with revision protection and undo.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_id'           => $int,
@@ -147,10 +147,10 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			false
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-delete-element',
-			__( 'Delete Elementor Element', 'bc-mcp-abilities' ),
-			__( 'Remove one Elementor element after revision confirmation. Nested child deletion requires explicit permission.', 'bc-mcp-abilities' ),
+			__( 'Delete Elementor Element', 'wordpress-ai-mcp-integration' ),
+			__( 'Remove one Elementor element after revision confirmation. Nested child deletion requires explicit permission.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_id'           => $int,
@@ -164,10 +164,10 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			false
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-move-element',
-			__( 'Move Elementor Element', 'bc-mcp-abilities' ),
-			__( 'Move a widget or container without altering settings; prevents loops, invalid parents and stale writes.', 'bc-mcp-abilities' ),
+			__( 'Move Elementor Element', 'wordpress-ai-mcp-integration' ),
+			__( 'Move a widget or container without altering settings; prevents loops, invalid parents and stale writes.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_id'           => $int,
@@ -185,10 +185,10 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			false
 		);
 
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'elementor-regenerate-css',
-			__( 'Regenerate Elementor Document CSS', 'bc-mcp-abilities' ),
-			__( 'Regenerate Elementor-generated styles for an existing editable document using its CSS API.', 'bc-mcp-abilities' ),
+			__( 'Regenerate Elementor Document CSS', 'wordpress-ai-mcp-integration' ),
+			__( 'Regenerate Elementor-generated styles for an existing editable document using its CSS API.', 'wordpress-ai-mcp-integration' ),
 			self::schema( array( 'post_id' => $int ), array( 'post_id' ) ),
 			array( __CLASS__, 'regenerate_css' ),
 			false
@@ -235,25 +235,25 @@ final class BC_MCP_Abilities_Elementor_Agent {
 	 */
 	private static function inspect_tree( $nodes, $depth, &$count, &$ids ) {
 		if ( ! is_array( $nodes ) || array_values( $nodes ) !== $nodes || $depth > self::MAX_DEPTH ) {
-			return new WP_Error( 'bc_mcp_elementor_tree_invalid', __( 'Expected a bounded, list-shaped Elementor element tree.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_tree_invalid', __( 'Expected a bounded, list-shaped Elementor element tree.', 'wordpress-ai-mcp-integration' ) );
 		}
 		foreach ( $nodes as $node ) {
 			if ( ! is_array( $node ) || empty( $node['id'] ) || ! preg_match( '/^[a-zA-Z0-9_-]{1,64}$/', (string) $node['id'] ) || ! in_array( $node['elType'] ?? '', array( 'widget', 'container', 'section', 'column' ), true ) ) {
-				return new WP_Error( 'bc_mcp_elementor_invalid_node', __( 'The document contains an invalid Elementor element.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_invalid_node', __( 'The document contains an invalid Elementor element.', 'wordpress-ai-mcp-integration' ) );
 			}
 			if ( isset( $ids[ $node['id'] ] ) ) {
-				return new WP_Error( 'bc_mcp_elementor_duplicate_id', __( 'The document contains repeated Elementor element IDs.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_duplicate_id', __( 'The document contains repeated Elementor element IDs.', 'wordpress-ai-mcp-integration' ) );
 			}
 			$ids[ $node['id'] ] = true;
 			++$count;
 			if ( $count > self::MAX_ELEMENTS ) {
-				return new WP_Error( 'bc_mcp_elementor_too_many', __( 'The Elementor element count is too large.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_too_many', __( 'The Elementor element count is too large.', 'wordpress-ai-mcp-integration' ) );
 			}
 			if ( 'widget' === $node['elType'] && empty( $node['widgetType'] ) ) {
-				return new WP_Error( 'bc_mcp_elementor_missing_widget', __( 'A widget has no widget type.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_missing_widget', __( 'A widget has no widget type.', 'wordpress-ai-mcp-integration' ) );
 			}
 			if ( isset( $node['settings'] ) && ! is_array( $node['settings'] ) ) {
-				return new WP_Error( 'bc_mcp_elementor_settings_invalid', __( 'A widget settings object is invalid.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_settings_invalid', __( 'A widget settings object is invalid.', 'wordpress-ai-mcp-integration' ) );
 			}
 			if ( isset( $node['elements'] ) ) {
 				$error = self::inspect_tree( $node['elements'], $depth + 1, $count, $ids );
@@ -273,11 +273,11 @@ final class BC_MCP_Abilities_Elementor_Agent {
 	 */
 	private static function inspect_json( $json ) {
 		if ( ! is_string( $json ) || strlen( $json ) > self::MAX_JSON ) {
-			return new WP_Error( 'bc_mcp_template_large', __( 'Template JSON exceeds the 1 MB safety limit.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_template_large', __( 'Template JSON exceeds the 1 MB safety limit.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$value = json_decode( $json, true, 40 );
 		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $value ) ) {
-			return new WP_Error( 'bc_mcp_template_json', __( 'Template JSON could not be decoded as a valid object.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_template_json', __( 'Template JSON could not be decoded as a valid object.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$nodes = isset( $value['content'] ) && is_array( $value['content'] ) ? $value['content'] : ( isset( $value['elements'] ) && is_array( $value['elements'] ) ? $value['elements'] : $value );
 		$count = 0;
@@ -313,12 +313,12 @@ final class BC_MCP_Abilities_Elementor_Agent {
 	 * @return array|WP_Error
 	 */
 	private static function checked_snapshot( $input ) {
-		$snapshot = BC_MCP_Abilities_Elementor::snapshot( absint( $input['post_id'] ) );
+		$snapshot = JH_MCP_Integration_Elementor::snapshot( absint( $input['post_id'] ) );
 		if ( is_wp_error( $snapshot ) ) {
 			return $snapshot;
 		}
 		if ( ! hash_equals( $snapshot['revision'], (string) $input['expected_revision'] ) ) {
-			return new WP_Error( 'bc_mcp_elementor_conflict', __( 'Elementor document changed. Fetch it again before editing.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_conflict', __( 'Elementor document changed. Fetch it again before editing.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$ids   = array();
 		$count = 0;
@@ -365,38 +365,38 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			'spacer'      => array(),
 		);
 		if ( ! isset( $allowed[ $type ] ) || ! is_array( $settings ) ) {
-			return new WP_Error( 'bc_mcp_elementor_settings_type', __( 'Unsupported widget type or settings format.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_settings_type', __( 'Unsupported widget type or settings format.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$output = array();
 		foreach ( $settings as $key => $value ) {
 			if ( ! in_array( $key, $allowed[ $type ], true ) || ! is_string( $value ) || strlen( $value ) > 20000 ) {
-				return new WP_Error( 'bc_mcp_elementor_settings_denied', __( 'Unsupported or unsafe Elementor setting.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_settings_denied', __( 'Unsupported or unsafe Elementor setting.', 'wordpress-ai-mcp-integration' ) );
 			}
 			if ( 'editor' === $key ) {
 				$output[ $key ] = wp_kses_post( $value );
 			} elseif ( 'header_size' === $key ) {
 				if ( ! in_array( $value, array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'p', 'span' ), true ) ) {
-					return new WP_Error( 'bc_mcp_elementor_heading_size', __( 'Invalid heading tag.', 'bc-mcp-abilities' ) );
+					return new WP_Error( 'jh_mcp_elementor_heading_size', __( 'Invalid heading tag.', 'wordpress-ai-mcp-integration' ) );
 				}
 				$output[ $key ] = $value;
 			} elseif ( 'align' === $key ) {
 				if ( ! in_array( $value, array( 'left', 'center', 'right', 'justify' ), true ) ) {
-					return new WP_Error( 'bc_mcp_elementor_alignment', __( 'Invalid widget alignment.', 'bc-mcp-abilities' ) );
+					return new WP_Error( 'jh_mcp_elementor_alignment', __( 'Invalid widget alignment.', 'wordpress-ai-mcp-integration' ) );
 				}
 				$output[ $key ] = $value;
 			} elseif ( 'size' === $key ) {
 				if ( ! in_array( $value, array( 'default', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'small', 'medium', 'large' ), true ) ) {
-					return new WP_Error( 'bc_mcp_elementor_size', __( 'Invalid widget size.', 'bc-mcp-abilities' ) );
+					return new WP_Error( 'jh_mcp_elementor_size', __( 'Invalid widget size.', 'wordpress-ai-mcp-integration' ) );
 				}
 				$output[ $key ] = $value;
 			} elseif ( 'flex_direction' === $key ) {
 				if ( ! in_array( $value, array( 'row', 'column', 'row-reverse', 'column-reverse' ), true ) ) {
-					return new WP_Error( 'bc_mcp_elementor_direction', __( 'Invalid container layout direction.', 'bc-mcp-abilities' ) );
+					return new WP_Error( 'jh_mcp_elementor_direction', __( 'Invalid container layout direction.', 'wordpress-ai-mcp-integration' ) );
 				}
 				$output[ $key ] = $value;
 			} elseif ( 'content_width' === $key ) {
 				if ( ! in_array( $value, array( 'boxed', 'full' ), true ) ) {
-					return new WP_Error( 'bc_mcp_elementor_width', __( 'Invalid container width.', 'bc-mcp-abilities' ) );
+					return new WP_Error( 'jh_mcp_elementor_width', __( 'Invalid container width.', 'wordpress-ai-mcp-integration' ) );
 				}
 				$output[ $key ] = $value;
 			} else {
@@ -444,7 +444,7 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		}
 		$node = self::find_element( $snapshot['tree'], $input['element_id'] );
 		if ( null === $node ) {
-			return new WP_Error( 'bc_mcp_elementor_not_found', __( 'The Elementor element was not found.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_not_found', __( 'The Elementor element was not found.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$type = 'container' === $node['elType'] ? 'container' : ( 'widget' === $node['elType'] ? (string) ( $node['widgetType'] ?? '' ) : '' );
 		$safe = self::safe_settings( $type, $input['settings'] );
@@ -452,14 +452,14 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			return $safe;
 		}
 		if ( ! $safe ) {
-			return new WP_Error( 'bc_mcp_elementor_no_changes', __( 'No supported settings were provided.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_no_changes', __( 'No supported settings were provided.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$matches = 0;
 		$updated = self::merge_element_settings( $snapshot['tree'], $input['element_id'], $safe, $matches );
 		if ( 1 !== $matches ) {
-			return new WP_Error( 'bc_mcp_elementor_not_unique', __( 'The Elementor element was not uniquely identified.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_not_unique', __( 'The Elementor element was not uniquely identified.', 'wordpress-ai-mcp-integration' ) );
 		}
-		return BC_MCP_Abilities_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $updated );
+		return JH_MCP_Integration_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $updated );
 	}
 
 	/**
@@ -553,7 +553,7 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		$kind   = (string) $input['kind'];
 		$parent = (string) ( $input['parent_id'] ?? '' );
 		if ( '' === $parent && 'container' !== $kind ) {
-			return new WP_Error( 'bc_mcp_elementor_root', __( 'Only a container can be inserted at the document root.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_root', __( 'Only a container can be inserted at the document root.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$safe = self::safe_settings( $kind, $input['settings'] ?? array() );
 		if ( is_wp_error( $safe ) ) {
@@ -561,7 +561,7 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		}
 		$id = self::unique_id( $snapshot['tree'] );
 		if ( '' === $id ) {
-			return new WP_Error( 'bc_mcp_elementor_id', __( 'Could not generate a unique element ID.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_id', __( 'Could not generate a unique element ID.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$node = array(
 			'id'       => $id,
@@ -575,9 +575,9 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		$done = false;
 		$tree = self::insert( $snapshot['tree'], $parent, $node, absint( $input['position'] ?? 1500 ), $done );
 		if ( ! $done ) {
-			return new WP_Error( 'bc_mcp_elementor_parent', __( 'The destination Elementor parent is unavailable or does not accept children.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_parent', __( 'The destination Elementor parent is unavailable or does not accept children.', 'wordpress-ai-mcp-integration' ) );
 		}
-		$save = BC_MCP_Abilities_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $tree );
+		$save = JH_MCP_Integration_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $tree );
 		if ( is_wp_error( $save ) ) {
 			return $save;
 		}
@@ -598,18 +598,18 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		}
 		$node = self::find_element( $snapshot['tree'], $input['element_id'] );
 		if ( null === $node ) {
-			return new WP_Error( 'bc_mcp_elementor_not_found', __( 'The requested element does not exist.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_not_found', __( 'The requested element does not exist.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( ! empty( $node['elements'] ) && true !== ( $input['allow_nested'] ?? false ) ) {
-			return new WP_Error( 'bc_mcp_elementor_has_children', __( 'This element has children; explicit allow_nested=true is required.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_has_children', __( 'This element has children; explicit allow_nested=true is required.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$removed = null;
 		$found   = false;
 		$tree    = self::remove( $snapshot['tree'], $input['element_id'], $removed, $found );
 		if ( ! $found ) {
-			return new WP_Error( 'bc_mcp_elementor_not_found', __( 'The Elementor element was not found.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_not_found', __( 'The Elementor element was not found.', 'wordpress-ai-mcp-integration' ) );
 		}
-		return BC_MCP_Abilities_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $tree );
+		return JH_MCP_Integration_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $tree );
 	}
 
 	/**
@@ -627,13 +627,13 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		$parent = (string) ( $input['new_parent_id'] ?? '' );
 		$node   = self::find_element( $snapshot['tree'], $target );
 		if ( null === $node ) {
-			return new WP_Error( 'bc_mcp_elementor_not_found', __( 'The requested element does not exist.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_not_found', __( 'The requested element does not exist.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( '' === $parent && 'container' !== $node['elType'] ) {
-			return new WP_Error( 'bc_mcp_elementor_move_root', __( 'Only containers can be moved to the document root.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_move_root', __( 'Only containers can be moved to the document root.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( $target === $parent || ( '' !== $parent && null !== self::find_element( array( $node ), $parent ) ) ) {
-			return new WP_Error( 'bc_mcp_elementor_cycle', __( 'An element cannot be moved into itself or its descendants.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_cycle', __( 'An element cannot be moved into itself or its descendants.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$removed = null;
 		$found   = false;
@@ -641,9 +641,9 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		$done    = false;
 		$tree    = self::insert( $tree, $parent, $removed, absint( $input['position'] ?? 1500 ), $done );
 		if ( ! $done ) {
-			return new WP_Error( 'bc_mcp_elementor_parent', __( 'The requested destination parent is unavailable.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_parent', __( 'The requested destination parent is unavailable.', 'wordpress-ai-mcp-integration' ) );
 		}
-		return BC_MCP_Abilities_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $tree );
+		return JH_MCP_Integration_Elementor::save_structure( absint( $input['post_id'] ), $snapshot['revision'], $tree );
 	}
 
 	/**
@@ -654,7 +654,7 @@ final class BC_MCP_Abilities_Elementor_Agent {
 	 */
 	public static function export_json( $input ) {
 		$id       = absint( $input['post_id'] );
-		$snapshot = BC_MCP_Abilities_Elementor::snapshot( $id );
+		$snapshot = JH_MCP_Integration_Elementor::snapshot( $id );
 		if ( is_wp_error( $snapshot ) ) {
 			return $snapshot;
 		}
@@ -668,7 +668,7 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		);
 		$json = wp_json_encode( $data );
 		if ( false === $json || strlen( $json ) > self::MAX_JSON ) {
-			return new WP_Error( 'bc_mcp_elementor_export_large', __( 'The Elementor template is too large to export through MCP.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_export_large', __( 'The Elementor template is too large to export through MCP.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return self::ok(
 			array(
@@ -687,12 +687,12 @@ final class BC_MCP_Abilities_Elementor_Agent {
 	 */
 	public static function create_document( $input ) {
 		if ( ! class_exists( '\Elementor\Plugin' ) || ! did_action( 'elementor/loaded' ) ) {
-			return new WP_Error( 'bc_mcp_elementor_unavailable', __( 'Elementor is not active.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_unavailable', __( 'Elementor is not active.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$type   = (string) $input['post_type'];
 		$object = get_post_type_object( $type );
 		if ( ! $object || ! current_user_can( $object->cap->create_posts ) ) {
-			return new WP_Error( 'bc_mcp_elementor_create_denied', __( 'You do not have permission to create this document.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_create_denied', __( 'You do not have permission to create this document.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$post_id = wp_insert_post(
 			array(
@@ -709,7 +709,7 @@ final class BC_MCP_Abilities_Elementor_Agent {
 		$document = \Elementor\Plugin::instance()->documents->get( $post_id );
 		if ( ! $document ) {
 			wp_trash_post( $post_id );
-			return new WP_Error( 'bc_mcp_elementor_create_document', __( 'Elementor cannot initialize that post type.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_create_document', __( 'Elementor cannot initialize that post type.', 'wordpress-ai-mcp-integration' ) );
 		}
 		try {
 			if ( method_exists( $document, 'set_is_built_with_elementor' ) ) {
@@ -718,13 +718,13 @@ final class BC_MCP_Abilities_Elementor_Agent {
 			$save = $document->save( array( 'elements' => array() ) );
 			if ( true !== $save ) {
 				wp_trash_post( $post_id );
-				return new WP_Error( 'bc_mcp_elementor_create_save', __( 'Elementor refused to initialize the draft. It was moved to Trash.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_create_save', __( 'Elementor refused to initialize the draft. It was moved to Trash.', 'wordpress-ai-mcp-integration' ) );
 			}
 		} catch ( \Throwable $error ) {
 			wp_trash_post( $post_id );
-			return new WP_Error( 'bc_mcp_elementor_create_save', __( 'Elementor could not initialize the draft. It was moved to Trash.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_create_save', __( 'Elementor could not initialize the draft. It was moved to Trash.', 'wordpress-ai-mcp-integration' ) );
 		}
-		$snapshot = BC_MCP_Abilities_Elementor::snapshot( $post_id );
+		$snapshot = JH_MCP_Integration_Elementor::snapshot( $post_id );
 		if ( is_wp_error( $snapshot ) ) {
 			return $snapshot;
 		}
@@ -746,21 +746,21 @@ final class BC_MCP_Abilities_Elementor_Agent {
 	 */
 	public static function regenerate_css( $input ) {
 		$id       = absint( $input['post_id'] );
-		$snapshot = BC_MCP_Abilities_Elementor::snapshot( $id );
+		$snapshot = JH_MCP_Integration_Elementor::snapshot( $id );
 		if ( is_wp_error( $snapshot ) ) {
 			return $snapshot;
 		}
 		if ( ! class_exists( '\Elementor\Core\Files\CSS\Post' ) ) {
-			return new WP_Error( 'bc_mcp_elementor_css_missing', __( 'Elementor CSS regeneration API is unavailable.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_css_missing', __( 'Elementor CSS regeneration API is unavailable.', 'wordpress-ai-mcp-integration' ) );
 		}
 		try {
 			$css    = \Elementor\Core\Files\CSS\Post::create( $id );
 			$result = $css->update();
 			if ( is_wp_error( $result ) ) {
-				return new WP_Error( 'bc_mcp_elementor_css_failed', __( 'Elementor rejected the CSS regeneration.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_elementor_css_failed', __( 'Elementor rejected the CSS regeneration.', 'wordpress-ai-mcp-integration' ) );
 			}
 		} catch ( \Throwable $error ) {
-			return new WP_Error( 'bc_mcp_elementor_css_failed', __( 'Elementor could not regenerate CSS for this document.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_elementor_css_failed', __( 'Elementor could not regenerate CSS for this document.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return self::ok(
 			array(

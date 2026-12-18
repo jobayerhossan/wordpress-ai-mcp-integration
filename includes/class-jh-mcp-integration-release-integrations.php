@@ -2,7 +2,7 @@
 /**
  * Opt-in Yoast SEO and WooCommerce price management abilities.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Guarded SEO metadata and individual product pricing integrations.
  */
-final class BC_MCP_Abilities_Release_Integrations {
+final class JH_MCP_Integration_Release_Integrations {
 	/**
 	 * Register abilities with the native WordPress registry.
 	 *
@@ -39,17 +39,17 @@ final class BC_MCP_Abilities_Release_Integrations {
 				'maxLength' => 1000,
 			),
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'yoast-seo-read',
-			__( 'Read Yoast SEO Fields', 'bc-mcp-abilities' ),
-			__( 'Read Yoast SEO title, description and focus keyword for an editable post or page, with an SEO revision token.', 'bc-mcp-abilities' ),
+			__( 'Read Yoast SEO Fields', 'wordpress-ai-mcp-integration' ),
+			__( 'Read Yoast SEO title, description and focus keyword for an editable post or page, with an SEO revision token.', 'wordpress-ai-mcp-integration' ),
 			self::schema( array( 'post_id' => $id ), array( 'post_id' ) ),
 			array( __CLASS__, 'yoast_read' )
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'yoast-seo-update',
-			__( 'Update Yoast SEO Fields', 'bc-mcp-abilities' ),
-			__( 'Update only supplied Yoast SEO fields for an editable post or page using the current SEO revision token.', 'bc-mcp-abilities' ),
+			__( 'Update Yoast SEO Fields', 'wordpress-ai-mcp-integration' ),
+			__( 'Update only supplied Yoast SEO fields for an editable post or page using the current SEO revision token.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array_merge(
 					array(
@@ -63,10 +63,10 @@ final class BC_MCP_Abilities_Release_Integrations {
 			array( __CLASS__, 'yoast_update' ),
 			false
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'wc-update-prices',
-			__( 'Update WooCommerce Product Prices', 'bc-mcp-abilities' ),
-			__( 'Update a simple product or individually managed variation regular/sale price using a pricing revision token; no bulk edits.', 'bc-mcp-abilities' ),
+			__( 'Update WooCommerce Product Prices', 'wordpress-ai-mcp-integration' ),
+			__( 'Update a simple product or individually managed variation regular/sale price using a pricing revision token; no bulk edits.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'product_id'        => $id,
@@ -124,12 +124,12 @@ final class BC_MCP_Abilities_Release_Integrations {
 	 */
 	private static function yoast_post( $id ) {
 		if ( ! defined( 'WPSEO_VERSION' ) ) {
-			return new WP_Error( 'bc_mcp_yoast_missing', __( 'Yoast SEO is not active.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_yoast_missing', __( 'Yoast SEO is not active.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$post = get_post( absint( $id ) );
 		if ( ! $post || ! in_array( $post->post_type, array( 'post', 'page' ), true ) ||
 			! current_user_can( 'edit_post', $post->ID ) ) {
-			return new WP_Error( 'bc_mcp_yoast_forbidden', __( 'Post is unavailable or edit access is denied.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_yoast_forbidden', __( 'Post is unavailable or edit access is denied.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return $post;
 	}
@@ -180,7 +180,7 @@ final class BC_MCP_Abilities_Release_Integrations {
 		}
 		$state = self::yoast_state( $post->ID );
 		if ( ! hash_equals( $state['revision'], (string) $input['expected_revision'] ) ) {
-			return new WP_Error( 'bc_mcp_yoast_conflict', __( 'Yoast SEO fields have changed; fetch the latest revision.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_yoast_conflict', __( 'Yoast SEO fields have changed; fetch the latest revision.', 'wordpress-ai-mcp-integration' ) );
 		}
 		// Use Yoast's own Abilities API for title and description so the
 		// indexable presentation is refreshed by the owning plugin.
@@ -196,40 +196,40 @@ final class BC_MCP_Abilities_Release_Integrations {
 				continue;
 			}
 			if ( ! is_string( $input[ $field ] ) || strlen( $input[ $field ] ) > 1000 ) {
-				return new WP_Error( 'bc_mcp_yoast_field_invalid', __( 'SEO field must be text within 1000 bytes.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_yoast_field_invalid', __( 'SEO field must be text within 1000 bytes.', 'wordpress-ai-mcp-integration' ) );
 			}
-			$native_input[ $native_field ] = BC_MCP_Abilities::plain_text( $input[ $field ] );
+			$native_input[ $native_field ] = JH_MCP_Integration::plain_text( $input[ $field ] );
 		}
 		$focus_supplied = array_key_exists( 'focus_keyword', $input );
 		if ( $focus_supplied && ( ! is_string( $input['focus_keyword'] ) || strlen( $input['focus_keyword'] ) > 1000 ) ) {
-			return new WP_Error( 'bc_mcp_yoast_field_invalid', __( 'Focus keyword must be text within 1000 bytes.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_yoast_field_invalid', __( 'Focus keyword must be text within 1000 bytes.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( 1 === count( $native_input ) && ! $focus_supplied ) {
-			return new WP_Error( 'bc_mcp_yoast_empty', __( 'Supply at least one Yoast SEO field.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_yoast_empty', __( 'Supply at least one Yoast SEO field.', 'wordpress-ai-mcp-integration' ) );
 		}
 
 		// Match Yoast's own advanced-metadata permission requirement before
 		// running either the native ability or an existing focus-keyword edit.
 		if ( class_exists( 'WPSEO_Capability_Utils' ) && ! WPSEO_Capability_Utils::current_user_can( 'wpseo_edit_advanced_metadata' ) ) {
-			return new WP_Error( 'bc_mcp_yoast_capability', __( 'Advanced Yoast SEO metadata permission is required.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_yoast_capability', __( 'Advanced Yoast SEO metadata permission is required.', 'wordpress-ai-mcp-integration' ) );
 		}
 
 		if ( count( $native_input ) > 1 ) {
 			$native = function_exists( 'wp_get_ability' ) ? wp_get_ability( 'yoast-seo/update-post-seo-data' ) : null;
 			if ( ! $native ) {
-				return new WP_Error( 'bc_mcp_yoast_native_missing', __( 'Update Yoast SEO to a version supporting native SEO data abilities before editing titles or descriptions.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_yoast_native_missing', __( 'Update Yoast SEO to a version supporting native SEO data abilities before editing titles or descriptions.', 'wordpress-ai-mcp-integration' ) );
 			}
 			$result = $native->execute( $native_input );
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
 			if ( ! is_array( $result ) || (int) ( $result['post_id'] ?? 0 ) !== (int) $post->ID ) {
-				return new WP_Error( 'bc_mcp_yoast_native_failed', __( 'Yoast SEO did not confirm the updated post.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_yoast_native_failed', __( 'Yoast SEO did not confirm the updated post.', 'wordpress-ai-mcp-integration' ) );
 			}
 		}
 
 		if ( $focus_supplied ) {
-			update_post_meta( $post->ID, '_yoast_wpseo_focuskw', wp_slash( BC_MCP_Abilities::plain_text( $input['focus_keyword'] ) ) );
+			update_post_meta( $post->ID, '_yoast_wpseo_focuskw', wp_slash( JH_MCP_Integration::plain_text( $input['focus_keyword'] ) ) );
 		}
 		$updated = self::yoast_state( $post->ID );
 		if ( count( $native_input ) > 1 ) {
@@ -294,7 +294,7 @@ final class BC_MCP_Abilities_Release_Integrations {
 	 */
 	private static function decimal_price( $raw, $allow_empty ) {
 		if ( ! is_string( $raw ) || strlen( $raw ) > 24 ) {
-			return new WP_Error( 'bc_mcp_price_format', __( 'Provide a decimal price as a string.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_format', __( 'Provide a decimal price as a string.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( $allow_empty && '' === $raw ) {
 			return '';
@@ -302,7 +302,7 @@ final class BC_MCP_Abilities_Release_Integrations {
 		$precision = min( 6, max( 0, (int) wc_get_price_decimals() ) );
 		$pattern   = $precision > 0 ? '/^(?:0|[1-9][0-9]{0,7})(?:\\.[0-9]{1,' . $precision . '})?$/' : '/^(?:0|[1-9][0-9]{0,7})$/';
 		if ( ! preg_match( $pattern, $raw ) ) {
-			return new WP_Error( 'bc_mcp_price_format', __( 'Price must be nonnegative, without grouping, within shop decimal precision.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_format', __( 'Price must be nonnegative, without grouping, within shop decimal precision.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return wc_format_decimal( $raw, $precision );
 	}
@@ -315,27 +315,27 @@ final class BC_MCP_Abilities_Release_Integrations {
 	 */
 	public static function update_prices( $input ) {
 		if ( ! function_exists( 'wc_get_product' ) ) {
-			return new WP_Error( 'bc_mcp_price_wc_missing', __( 'WooCommerce is not active.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_wc_missing', __( 'WooCommerce is not active.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( ! current_user_can( 'manage_woocommerce' ) || ! current_user_can( 'edit_products' ) ) {
-			return new WP_Error( 'bc_mcp_price_forbidden', __( 'WooCommerce product management permission is required.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_forbidden', __( 'WooCommerce product management permission is required.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$id      = absint( $input['product_id'] );
 		$product = wc_get_product( $id );
 		if ( ! $product || ! in_array( $product->get_type(), array( 'simple', 'variation' ), true ) ) {
-			return new WP_Error( 'bc_mcp_price_product', __( 'Only simple products or individual variations are supported.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_product', __( 'Only simple products or individual variations are supported.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$target = $product->is_type( 'variation' ) ? $product->get_parent_id() : $id;
 		if ( ! current_user_can( 'edit_post', $target ) ) {
-			return new WP_Error( 'bc_mcp_price_post_forbidden', __( 'Permission to edit this product is required.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_post_forbidden', __( 'Permission to edit this product is required.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( ! hash_equals( self::price_revision( $product ), (string) $input['expected_revision'] ) ) {
-			return new WP_Error( 'bc_mcp_price_conflict', __( 'Product pricing changed. Read the product again before editing.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_conflict', __( 'Product pricing changed. Read the product again before editing.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$has_regular = array_key_exists( 'regular_price', $input );
 		$has_sale    = array_key_exists( 'sale_price', $input );
 		if ( ! $has_regular && ! $has_sale ) {
-			return new WP_Error( 'bc_mcp_price_empty', __( 'Provide a regular price or sale price.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_empty', __( 'Provide a regular price or sale price.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$regular = $has_regular ? self::decimal_price( $input['regular_price'], false ) : (string) $product->get_regular_price();
 		$sale    = $has_sale ? self::decimal_price( $input['sale_price'], true ) : (string) $product->get_sale_price();
@@ -346,7 +346,7 @@ final class BC_MCP_Abilities_Release_Integrations {
 			return $sale;
 		}
 		if ( '' !== $sale && ( '' === $regular || (float) $sale >= (float) $regular ) ) {
-			return new WP_Error( 'bc_mcp_price_sale_invalid', __( 'Sale price must be less than the regular price.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_sale_invalid', __( 'Sale price must be less than the regular price.', 'wordpress-ai-mcp-integration' ) );
 		}
 		if ( $has_regular ) {
 			$product->set_regular_price( $regular );
@@ -357,7 +357,7 @@ final class BC_MCP_Abilities_Release_Integrations {
 		try {
 			$product->save();
 		} catch ( Exception $error ) {
-			return new WP_Error( 'bc_mcp_price_save_failed', __( 'WooCommerce could not save pricing.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_price_save_failed', __( 'WooCommerce could not save pricing.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$fresh = wc_get_product( $id );
 		return self::ok( self::pricing_state( $fresh ) );

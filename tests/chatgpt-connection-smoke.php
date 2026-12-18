@@ -4,7 +4,7 @@
  *
  * Run only on a disposable WP installation: wp eval-file tests/chatgpt-connection-smoke.php
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {
@@ -18,19 +18,19 @@ $assert = static function ( $condition, $message ) {
 };
 
 $previous_https = isset( $_SERVER['HTTPS'] ) ? $_SERVER['HTTPS'] : null;
-$previous_mcp   = get_option( BC_MCP_Abilities_Server::OPTION, '0' );
-$previous_oauth = get_option( BC_MCP_Abilities_OAuth::OPTION, '0' );
-$previous_clients = get_option( BC_MCP_Abilities_OAuth::CLIENTS_OPTION, array() );
+$previous_mcp   = get_option( JH_MCP_Integration_Server::OPTION, '0' );
+$previous_oauth = get_option( JH_MCP_Integration_OAuth::OPTION, '0' );
+$previous_clients = get_option( JH_MCP_Integration_OAuth::CLIENTS_OPTION, array() );
 $previous_user  = get_current_user_id();
 
 $_SERVER['HTTPS'] = 'on';
-update_option( BC_MCP_Abilities_Server::OPTION, '1' );
-update_option( BC_MCP_Abilities_OAuth::OPTION, '1' );
-update_option( BC_MCP_Abilities_OAuth::CLIENTS_OPTION, array( 'bc_smoke' => array( 'client_name' => 'BC smoke test client', 'redirect_uris' => array( 'https://chatgpt.com/connector_platform_oauth_redirect' ), 'created_at' => time() ) ) );
+update_option( JH_MCP_Integration_Server::OPTION, '1' );
+update_option( JH_MCP_Integration_OAuth::OPTION, '1' );
+update_option( JH_MCP_Integration_OAuth::CLIENTS_OPTION, array( 'jh_smoke' => array( 'client_name' => 'BC smoke test client', 'redirect_uris' => array( 'https://chatgpt.com/connector_platform_oauth_redirect' ), 'created_at' => time() ) ) );
 wp_set_current_user( 0 );
 
 $call = static function ( $method, $id, $params = array() ) {
-	$request = new WP_REST_Request( 'POST', '/bc-mcp/v1/server' );
+	$request = new WP_REST_Request( 'POST', '/jh-mcp/v1/server' );
 	$request->set_header( 'Content-Type', 'application/json' );
 	$request->set_body(
 		wp_json_encode(
@@ -45,17 +45,17 @@ $call = static function ( $method, $id, $params = array() ) {
 	return rest_do_request( $request );
 };
 
-$assert( BC_MCP_Abilities_OAuth::enabled(), 'Test OAuth setup failed.' );
+$assert( JH_MCP_Integration_OAuth::enabled(), 'Test OAuth setup failed.' );
 
 $initialize = $call( 'initialize', 1 );
 $assert( 200 === $initialize->get_status(), 'ChatGPT must initialize MCP without prior WordPress login.' );
-$assert( 'bc-mcp-abilities' === $initialize->get_data()['result']['serverInfo']['name'], 'Unexpected MCP server name.' );
+$assert( 'wordpress-ai-mcp-integration' === $initialize->get_data()['result']['serverInfo']['name'], 'Unexpected MCP server name.' );
 
 $list = $call( 'tools/list', 2 );
 $assert( 200 === $list->get_status(), 'ChatGPT must discover tool descriptors before OAuth linking.' );
 $tools = $list->get_data()['result']['tools'];
 $assert( 3 === count( $tools ), 'Expected three MCP tools.' );
-$assert( 'bc-list-abilities' === $tools[0]['name'], 'Expected ability discovery tool.' );
+$assert( 'jh-list-abilities' === $tools[0]['name'], 'Expected ability discovery tool.' );
 foreach ( $tools as $tool ) {
 	$assert( ! empty( $tool['securitySchemes'][0]['type'] ) && 'oauth2' === $tool['securitySchemes'][0]['type'], 'MCP tool must advertise OAuth.' );
 	$assert( in_array( 'mcp', $tool['securitySchemes'][0]['scopes'], true ), 'MCP tool is missing its scope.' );
@@ -65,7 +65,7 @@ $unauthorized = $call(
 	'tools/call',
 	3,
 	array(
-		'name'      => 'bc-list-abilities',
+		'name'      => 'jh-list-abilities',
 		'arguments' => (object) array(),
 	)
 );
@@ -86,7 +86,7 @@ foreach ( $encoded->result->tools as $tool ) {
 	$assert( is_object( $tool->inputSchema ) && 'object' === $tool->inputSchema->type, 'Tool schema must be a JSON object: ' . $tool->name ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- MCP wire format.
 	$assert( is_object( $tool->inputSchema->properties ), 'inputSchema.properties must encode as a JSON object, not []: ' . $tool->name ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- MCP wire format.
 }
-$assert( false !== strpos( wp_json_encode( $list->get_data() ), '"properties":{}' ), 'bc-list-abilities must advertise an empty properties object.' );
+$assert( false !== strpos( wp_json_encode( $list->get_data() ), '"properties":{}' ), 'jh-list-abilities must advertise an empty properties object.' );
 
 // Protocol version negotiation follows the MCP lifecycle rules.
 $older = $call( 'initialize', 6, array( 'protocolVersion' => '2025-06-18' ) );
@@ -95,7 +95,7 @@ $future = $call( 'initialize', 7, array( 'protocolVersion' => '2099-01-01' ) );
 $assert( '2025-11-25' === $future->get_data()['result']['protocolVersion'], 'Unsupported versions must receive the latest supported version.' );
 
 // Notifications are accepted without a JSON-RPC response body.
-$notice = new WP_REST_Request( 'POST', '/bc-mcp/v1/server' );
+$notice = new WP_REST_Request( 'POST', '/jh-mcp/v1/server' );
 $notice->set_header( 'Content-Type', 'application/json' );
 $notice->set_body( '{"jsonrpc":"2.0","method":"notifications/initialized"}' );
 $notice = rest_do_request( $notice );
@@ -104,14 +104,14 @@ $assert( 202 === $notice->get_status() && null === $notice->get_data(), 'notific
 // Bearer-token outcomes, against real REST dispatch.
 $editor = wp_insert_user(
 	array(
-		'user_login' => 'bc_mcp_smoke_editor_' . wp_rand(),
+		'user_login' => 'jh_mcp_smoke_editor_' . wp_rand(),
 		'user_pass'  => wp_generate_password(),
 		'role'       => 'editor',
 	)
 );
 $reader = wp_insert_user(
 	array(
-		'user_login' => 'bc_mcp_smoke_reader_' . wp_rand(),
+		'user_login' => 'jh_mcp_smoke_reader_' . wp_rand(),
 		'user_pass'  => wp_generate_password(),
 		'role'       => 'subscriber',
 	)
@@ -119,23 +119,23 @@ $reader = wp_insert_user(
 $assert( ! is_wp_error( $editor ) && ! is_wp_error( $reader ), 'Could not create smoke-test users.' );
 $grant    = static function ( $user_id ) {
 	$id     = bin2hex( random_bytes( 16 ) );
-	$grants = BC_MCP_Abilities_OAuth::grants( $user_id );
+	$grants = JH_MCP_Integration_OAuth::grants( $user_id );
 	$grants[ $id ] = array(
-		'client'       => 'bc_smoke',
+		'client'       => 'jh_smoke',
 		'created_at'   => time(),
 		'last_used_at' => time(),
 	);
-	update_user_option( $user_id, BC_MCP_Abilities_OAuth::GRANTS_OPTION, $grants );
+	update_user_option( $user_id, JH_MCP_Integration_OAuth::GRANTS_OPTION, $grants );
 	return $id;
 };
 $mint     = static function ( $user_id, $resource, $scope, $grant_id = null ) use ( $grant ) {
 	$token = bin2hex( random_bytes( 32 ) );
 	set_transient(
-		'bc_mcp_access_' . hash( 'sha256', $token ),
+		'jh_mcp_access_' . hash( 'sha256', $token ),
 		array(
 			'user_id'  => $user_id,
 			'resource' => $resource,
-			'client'   => 'bc_smoke',
+			'client'   => 'jh_smoke',
 			'scope'    => $scope,
 			'grant'    => null === $grant_id ? $grant( $user_id ) : $grant_id,
 		),
@@ -144,7 +144,7 @@ $mint     = static function ( $user_id, $resource, $scope, $grant_id = null ) us
 	return $token;
 };
 $authed   = static function ( $token, $method, $params = array() ) {
-	$request = new WP_REST_Request( 'POST', '/bc-mcp/v1/server' );
+	$request = new WP_REST_Request( 'POST', '/jh-mcp/v1/server' );
 	$request->set_header( 'Content-Type', 'application/json' );
 	$request->set_header( 'Authorization', 'Bearer ' . $token );
 	$request->set_body(
@@ -159,39 +159,39 @@ $authed   = static function ( $token, $method, $params = array() ) {
 	);
 	return rest_do_request( $request );
 };
-$endpoint = BC_MCP_Abilities_Server::endpoint();
+$endpoint = JH_MCP_Integration_Server::endpoint();
 $valid    = $mint( $editor, $endpoint, 'mcp offline_access' );
 $listed   = $authed(
 	$valid,
 	'tools/call',
 	array(
-		'name'      => 'bc-list-abilities',
+		'name'      => 'jh-list-abilities',
 		'arguments' => (object) array(),
 	)
 );
-$assert( 200 === $listed->get_status() && false === $listed->get_data()['result']['isError'], 'A valid Bearer token must run bc-list-abilities.' );
+$assert( 200 === $listed->get_status() && false === $listed->get_data()['result']['isError'], 'A valid Bearer token must run jh-list-abilities.' );
 $payload = json_decode( $listed->get_data()['result']['content'][0]['text'], true );
 $assert( ! empty( $payload['abilities'] ), 'The authorized editor must see permitted abilities.' );
 $assert( get_current_user_id() === $editor, 'The Bearer token must set the WordPress current user.' );
 $names = wp_list_pluck( $payload['abilities'], 'name' );
-$assert( ! in_array( 'bc-mcp-abilities/site-info', $names, true ), 'Administrator-only abilities must stay hidden from editors.' );
-delete_option( BC_MCP_Abilities_OAuth::CLIENTS_OPTION );
-$assert( 401 === $authed( $valid, 'tools/call', array( 'name' => 'bc-list-abilities', 'arguments' => (object) array() ) )->get_status(), 'Removing a registered OAuth client must invalidate its previously issued bearer tokens.' );
-update_option( BC_MCP_Abilities_OAuth::CLIENTS_OPTION, array( 'bc_smoke' => array( 'client_name' => 'BC smoke test client', 'redirect_uris' => array( 'https://chatgpt.com/connector_platform_oauth_redirect' ), 'created_at' => time() ) ) );
+$assert( ! in_array( 'wordpress-ai-mcp-integration/site-info', $names, true ), 'Administrator-only abilities must stay hidden from editors.' );
+delete_option( JH_MCP_Integration_OAuth::CLIENTS_OPTION );
+$assert( 401 === $authed( $valid, 'tools/call', array( 'name' => 'jh-list-abilities', 'arguments' => (object) array() ) )->get_status(), 'Removing a registered OAuth client must invalidate its previously issued bearer tokens.' );
+update_option( JH_MCP_Integration_OAuth::CLIENTS_OPTION, array( 'jh_smoke' => array( 'client_name' => 'BC smoke test client', 'redirect_uris' => array( 'https://chatgpt.com/connector_platform_oauth_redirect' ), 'created_at' => time() ) ) );
 
 
-$assert( 401 === $authed( str_repeat( 'a', 64 ), 'tools/call', array( 'name' => 'bc-list-abilities' ) )->get_status(), 'Unknown or expired tokens must be rejected.' );
+$assert( 401 === $authed( str_repeat( 'a', 64 ), 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Unknown or expired tokens must be rejected.' );
 $assert( 401 === $authed( str_repeat( 'a', 64 ), 'tools/list' )->get_status(), 'A presented invalid token must be rejected even for discovery so the client can refresh.' );
-$assert( 401 === $authed( 'not-a-token', 'tools/call', array( 'name' => 'bc-list-abilities' ) )->get_status(), 'Malformed tokens must be rejected.' );
-$assert( 401 === $authed( $mint( $editor, 'https://evil.example/mcp', 'mcp' ), 'tools/call', array( 'name' => 'bc-list-abilities' ) )->get_status(), 'Tokens for another resource must be rejected.' );
-$assert( 403 === $authed( $mint( $editor, $endpoint, 'offline_access' ), 'tools/call', array( 'name' => 'bc-list-abilities' ) )->get_status(), 'Tokens without the mcp scope must be rejected as insufficient_scope.' );
-$assert( 401 === $authed( $mint( $reader, $endpoint, 'mcp' ), 'tools/call', array( 'name' => 'bc-list-abilities' ) )->get_status(), 'Users without edit_posts must be rejected.' );
-delete_transient( 'bc_mcp_access_' . hash( 'sha256', $valid ) );
-$assert( 401 === $authed( $valid, 'tools/call', array( 'name' => 'bc-list-abilities' ) )->get_status(), 'Expired access tokens must be rejected.' );
+$assert( 401 === $authed( 'not-a-token', 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Malformed tokens must be rejected.' );
+$assert( 401 === $authed( $mint( $editor, 'https://evil.example/mcp', 'mcp' ), 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Tokens for another resource must be rejected.' );
+$assert( 403 === $authed( $mint( $editor, $endpoint, 'offline_access' ), 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Tokens without the mcp scope must be rejected as insufficient_scope.' );
+$assert( 401 === $authed( $mint( $reader, $endpoint, 'mcp' ), 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Users without edit_posts must be rejected.' );
+delete_transient( 'jh_mcp_access_' . hash( 'sha256', $valid ) );
+$assert( 401 === $authed( $valid, 'tools/call', array( 'name' => 'jh-list-abilities' ) )->get_status(), 'Expired access tokens must be rejected.' );
 
 // Every token must belong to a live grant; revoking the grant revokes the token.
 $list_call = array(
-	'name'      => 'bc-list-abilities',
+	'name'      => 'jh-list-abilities',
 	'arguments' => (object) array(),
 );
 $assert( 401 === $authed( $mint( $editor, $endpoint, 'mcp', '' ), 'tools/call', $list_call )->get_status(), 'Tokens without a grant must be rejected.' );
@@ -200,7 +200,7 @@ $assert( 401 === $authed( $mint( $editor, $endpoint, 'mcp', 'unknown-grant' ), '
 $grant_id = $grant( $editor );
 $token    = $mint( $editor, $endpoint, 'mcp', $grant_id );
 $assert( 200 === $authed( $token, 'tools/call', $list_call )->get_status(), 'A token with a live grant must work.' );
-BC_MCP_Abilities_OAuth::revoke_grant( $editor, $grant_id );
+JH_MCP_Integration_OAuth::revoke_grant( $editor, $grant_id );
 $assert( 401 === $authed( $token, 'tools/call', $list_call )->get_status(), 'Revoking a grant must revoke its tokens.' );
 
 $token = $mint( $editor, $endpoint, 'mcp' );
@@ -229,17 +229,17 @@ $editor_user->set_role( 'author' );
 $assert( 401 === $authed( $token, 'tools/call', $list_call )->get_status(), 'A role change must revoke connections.' );
 
 $token = $mint( $editor, $endpoint, 'mcp' );
-update_option( BC_MCP_Abilities_OAuth::OPTION, '0' );
-update_option( BC_MCP_Abilities_OAuth::OPTION, '1' );
+update_option( JH_MCP_Integration_OAuth::OPTION, '0' );
+update_option( JH_MCP_Integration_OAuth::OPTION, '1' );
 $assert( 401 === $authed( $token, 'tools/call', $list_call )->get_status(), 'Turning sign-in off must disconnect everyone; re-enabling must not revive old tokens.' );
 
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $editor );
 wp_delete_user( $reader );
 
-update_option( BC_MCP_Abilities_Server::OPTION, $previous_mcp );
-update_option( BC_MCP_Abilities_OAuth::OPTION, $previous_oauth );
-update_option( BC_MCP_Abilities_OAuth::CLIENTS_OPTION, $previous_clients );
+update_option( JH_MCP_Integration_Server::OPTION, $previous_mcp );
+update_option( JH_MCP_Integration_OAuth::OPTION, $previous_oauth );
+update_option( JH_MCP_Integration_OAuth::CLIENTS_OPTION, $previous_clients );
 if ( null === $previous_https ) {
 	unset( $_SERVER['HTTPS'] );
 } else {

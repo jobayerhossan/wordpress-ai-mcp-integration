@@ -2,7 +2,7 @@
 /**
  * Permission-checked classic WordPress navigation menu abilities.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * List and safely create classic navigation menus using WordPress core APIs.
  */
-final class BC_MCP_Abilities_Menus {
+final class JH_MCP_Integration_Menus {
 	/**
 	 * Register navigation abilities.
 	 *
@@ -21,24 +21,24 @@ final class BC_MCP_Abilities_Menus {
 			'type'    => 'integer',
 			'minimum' => 1,
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'list-menus',
-			__( 'List WordPress Navigation Menus', 'bc-mcp-abilities' ),
-			__( 'List classic navigation menus and their assigned theme locations.', 'bc-mcp-abilities' ),
+			__( 'List WordPress Navigation Menus', 'wordpress-ai-mcp-integration' ),
+			__( 'List classic navigation menus and their assigned theme locations.', 'wordpress-ai-mcp-integration' ),
 			self::schema(),
 			array( __CLASS__, 'list_menus' )
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'get-menu',
-			__( 'Read Navigation Menu', 'bc-mcp-abilities' ),
-			__( 'Read one classic navigation menu and its bounded item hierarchy.', 'bc-mcp-abilities' ),
+			__( 'Read Navigation Menu', 'wordpress-ai-mcp-integration' ),
+			__( 'Read one classic navigation menu and its bounded item hierarchy.', 'wordpress-ai-mcp-integration' ),
 			self::schema( array( 'menu_id' => $int ), array( 'menu_id' ) ),
 			array( __CLASS__, 'get_menu' )
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'create-menu',
-			__( 'Create Navigation Menu', 'bc-mcp-abilities' ),
-			__( 'Create an empty classic menu without changing theme locations.', 'bc-mcp-abilities' ),
+			__( 'Create Navigation Menu', 'wordpress-ai-mcp-integration' ),
+			__( 'Create an empty classic menu without changing theme locations.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'name' => array(
@@ -52,10 +52,10 @@ final class BC_MCP_Abilities_Menus {
 			array( __CLASS__, 'create_menu' ),
 			false
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'add-menu-item',
-			__( 'Add Menu Item', 'bc-mcp-abilities' ),
-			__( 'Add one existing accessible post or public taxonomy term to a classic menu. Does not accept arbitrary URLs.', 'bc-mcp-abilities' ),
+			__( 'Add Menu Item', 'wordpress-ai-mcp-integration' ),
+			__( 'Add one existing accessible post or public taxonomy term to a classic menu. Does not accept arbitrary URLs.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'menu_id'   => $int,
@@ -117,7 +117,7 @@ final class BC_MCP_Abilities_Menus {
 	 * @return true|WP_Error
 	 */
 	private static function allowed() {
-		return current_user_can( 'edit_theme_options' ) ? true : new WP_Error( 'bc_mcp_menu_forbidden', __( 'Navigation menu management is not permitted.', 'bc-mcp-abilities' ) );
+		return current_user_can( 'edit_theme_options' ) ? true : new WP_Error( 'jh_mcp_menu_forbidden', __( 'Navigation menu management is not permitted.', 'wordpress-ai-mcp-integration' ) );
 	}
 
 	/**
@@ -128,7 +128,7 @@ final class BC_MCP_Abilities_Menus {
 	 */
 	private static function menu( $id ) {
 		$menu = wp_get_nav_menu_object( absint( $id ) );
-		return $menu && ! is_wp_error( $menu ) ? $menu : new WP_Error( 'bc_mcp_menu_missing', __( 'Navigation menu not found.', 'bc-mcp-abilities' ) );
+		return $menu && ! is_wp_error( $menu ) ? $menu : new WP_Error( 'jh_mcp_menu_missing', __( 'Navigation menu not found.', 'wordpress-ai-mcp-integration' ) );
 	}
 
 	/**
@@ -225,7 +225,7 @@ final class BC_MCP_Abilities_Menus {
 		}
 		$name = sanitize_text_field( (string) $input['name'] );
 		if ( '' === $name || strlen( $name ) > 100 ) {
-			return new WP_Error( 'bc_mcp_menu_name', __( 'Menu name is invalid.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_menu_name', __( 'Menu name is invalid.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$id = wp_create_nav_menu( $name );
 		return is_wp_error( $id ) ? $id : self::ok(
@@ -253,11 +253,11 @@ final class BC_MCP_Abilities_Menus {
 		}
 		$object = sanitize_key( (string) $input['object'] );
 		$id     = absint( $input['object_id'] );
-		$types  = BC_MCP_Abilities_Content::editable_types();
+		$types  = JH_MCP_Integration_Content::editable_types();
 		if ( isset( $types[ $object ] ) ) {
 			$post = get_post( $id );
 			if ( ! $post || $post->post_type !== $object || 'publish' !== $post->post_status || ! current_user_can( 'edit_post', $id ) ) {
-				return new WP_Error( 'bc_mcp_menu_item_denied', __( 'Only published content you can edit can be added to a menu.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_menu_item_denied', __( 'Only published content you can edit can be added to a menu.', 'wordpress-ai-mcp-integration' ) );
 			}
 			$type = 'post_type';
 		} else {
@@ -265,7 +265,7 @@ final class BC_MCP_Abilities_Menus {
 			$term = $tax && $tax->public && $tax->show_ui ? get_term( $id, $object ) : false;
 			if ( ! $tax || ! $tax->public || ! $tax->show_ui || ! $term || is_wp_error( $term ) ||
 				! current_user_can( $tax->cap->assign_terms ) ) {
-				return new WP_Error( 'bc_mcp_menu_term_denied', __( 'That taxonomy term cannot be added.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_menu_term_denied', __( 'That taxonomy term cannot be added.', 'wordpress-ai-mcp-integration' ) );
 			}
 			$type = 'taxonomy';
 		}
@@ -280,7 +280,7 @@ final class BC_MCP_Abilities_Menus {
 				}
 			}
 			if ( ! $matched ) {
-				return new WP_Error( 'bc_mcp_menu_parent', __( 'Parent menu item does not belong to this menu.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_menu_parent', __( 'Parent menu item does not belong to this menu.', 'wordpress-ai-mcp-integration' ) );
 			}
 		}
 		$args = array(

@@ -4,7 +4,7 @@
  *
  * Run only on a disposable WP installation: wp eval-file tests/oauth-lifecycle-smoke.php
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {
@@ -17,22 +17,22 @@ $assert = static function ( $condition, $message ) {
 	}
 };
 $call   = static function ( $method, ...$args ) {
-	$reflection = new ReflectionMethod( 'BC_MCP_Abilities_OAuth', $method );
+	$reflection = new ReflectionMethod( 'JH_MCP_Integration_OAuth', $method );
 	$reflection->setAccessible( true );
 	return $reflection->invoke( null, ...$args );
 };
 
 // 1. The post-login return URL must survive wp-login intact (H1).
 $auth = array(
-	'client_id'    => 'bc_lifecycle',
+	'client_id'    => 'jh_lifecycle',
 	'redirect_uri' => 'https://chatgpt.com/connector_platform_oauth_redirect',
 	'challenge'    => str_repeat( 'A', 43 ),
-	'resource'     => BC_MCP_Abilities_Server::endpoint(),
+	'resource'     => JH_MCP_Integration_Server::endpoint(),
 	'scope'        => 'mcp offline_access',
 	'state'        => 'st/a+te=1&x%y',
 );
-$url  = BC_MCP_Abilities_OAuth::authorization_request_url( $auth );
-$assert( 0 === strpos( $url, BC_MCP_Abilities_OAuth::authorize_url() . '?' ), 'Return URL must target the authorize endpoint exactly once.' );
+$url  = JH_MCP_Integration_OAuth::authorization_request_url( $auth );
+$assert( 0 === strpos( $url, JH_MCP_Integration_OAuth::authorize_url() . '?' ), 'Return URL must target the authorize endpoint exactly once.' );
 $assert( false === strpos( $url, ' ' ), 'Return URL must be fully encoded.' );
 $login = wp_login_url( $url );
 parse_str( (string) wp_parse_url( $login, PHP_URL_QUERY ), $login_query );
@@ -72,36 +72,36 @@ $clients = array(
 	'legacy'      => array( 'created_at' => $now - 3 * DAY_IN_SECONDS ),
 	'broken'      => 'not-an-array',
 );
-$pruned  = BC_MCP_Abilities_OAuth::prune_clients( $clients );
+$pruned  = JH_MCP_Integration_OAuth::prune_clients( $clients );
 $assert( array( 'pending_new', 'active' ) === array_keys( $pruned ), 'Pruning must drop stale pending, idle, legacy-unused and malformed clients only.' );
-$assert( false !== has_action( 'bc_mcp_prune_activity', array( 'BC_MCP_Abilities_OAuth', 'prune_clients' ) ), 'Client pruning must run on the daily cron.' );
+$assert( false !== has_action( 'jh_mcp_prune_activity', array( 'JH_MCP_Integration_OAuth', 'prune_clients' ) ), 'Client pruning must run on the daily cron.' );
 
 // 3. Single-use locks are atomic and age-aware (L1).
 $hash = hash( 'sha256', 'lifecycle-' . wp_rand() );
 $assert( true === $call( 'consume_lock', $hash ), 'First claim must succeed.' );
 $assert( false === $call( 'consume_lock', $hash ), 'Second claim must fail.' );
 $assert( 0 <= $call( 'lock_age', $hash ) && 5 > $call( 'lock_age', $hash ), 'Lock age must be measurable.' );
-BC_MCP_Abilities_OAuth::remove_lock( 'bc_mcp_used_' . $hash );
+JH_MCP_Integration_OAuth::remove_lock( 'jh_mcp_used_' . $hash );
 $assert( null === $call( 'lock_age', $hash ), 'Removed lock must be gone.' );
 
 // 4. Pending grants are not usable until a token exchange completes.
 $user_id = wp_insert_user(
 	array(
-		'user_login' => 'bc_mcp_lifecycle_' . wp_rand(),
+		'user_login' => 'jh_mcp_lifecycle_' . wp_rand(),
 		'user_pass'  => wp_generate_password(),
 		'role'       => 'editor',
 	)
 );
 $assert( ! is_wp_error( $user_id ), 'Could not create test user.' );
-$grant = $call( 'create_grant', $user_id, 'bc_lifecycle' );
-$assert( false === $call( 'grant_valid', $user_id, $grant, 'bc_lifecycle' ), 'Pending grant must not authorize bearer tokens.' );
-$assert( true === $call( 'grant_valid', $user_id, $grant, 'bc_lifecycle', true ), 'Pending grant must be redeemable by its code.' );
+$grant = $call( 'create_grant', $user_id, 'jh_lifecycle' );
+$assert( false === $call( 'grant_valid', $user_id, $grant, 'jh_lifecycle' ), 'Pending grant must not authorize bearer tokens.' );
+$assert( true === $call( 'grant_valid', $user_id, $grant, 'jh_lifecycle', true ), 'Pending grant must be redeemable by its code.' );
 $assert( false === $call( 'grant_valid', $user_id, $grant, 'another_client', true ), 'Grant must be bound to its client.' );
 $call( 'touch_grant', $user_id, $grant );
-$assert( true === $call( 'grant_valid', $user_id, $grant, 'bc_lifecycle' ), 'Exchanged grant must authorize.' );
-$assert( 1 === count( wp_list_filter( BC_MCP_Abilities_OAuth::all_grants(), array( 'user_id' => $user_id ) ) ), 'Admin list must show the active grant.' );
-BC_MCP_Abilities_OAuth::revoke_all();
-$assert( array() === BC_MCP_Abilities_OAuth::grants( $user_id ), 'Disconnect all must remove every grant.' );
+$assert( true === $call( 'grant_valid', $user_id, $grant, 'jh_lifecycle' ), 'Exchanged grant must authorize.' );
+$assert( 1 === count( wp_list_filter( JH_MCP_Integration_OAuth::all_grants(), array( 'user_id' => $user_id ) ) ), 'Admin list must show the active grant.' );
+JH_MCP_Integration_OAuth::revoke_all();
+$assert( array() === JH_MCP_Integration_OAuth::grants( $user_id ), 'Disconnect all must remove every grant.' );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $user_id );
 
@@ -114,11 +114,11 @@ foreach ( array(
 	'<script>x()</script>Safe'        => 'Safe',
 	'5 < 6 and 100% off'              => '5 &lt; 6 and 100% off',
 ) as $raw => $expected ) {
-	$assert( BC_MCP_Abilities::plain_text( $raw ) === $expected, 'plain_text() mismatch for: ' . $raw );
+	$assert( JH_MCP_Integration::plain_text( $raw ) === $expected, 'plain_text() mismatch for: ' . $raw );
 }
 
 // 6. WooCommerce HPOS declaration and deactivation hook are wired (M5, L2).
 $assert( false !== has_action( 'before_woocommerce_init' ), 'HPOS compatibility must be declared.' );
-$assert( is_callable( array( 'BC_MCP_Abilities_OAuth', 'deactivate' ) ), 'Deactivation cleanup is missing.' );
+$assert( is_callable( array( 'JH_MCP_Integration_OAuth', 'deactivate' ) ), 'Deactivation cleanup is missing.' );
 
 WP_CLI::success( 'OAuth login return URL, client lifecycle, atomic locks, grants and SEO text sanitization passed.' );

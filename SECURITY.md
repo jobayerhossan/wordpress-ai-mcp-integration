@@ -6,7 +6,7 @@ Please do not report security issues in public GitHub issues. Use **Report a vul
 
 ## Supported versions
 
-Security fixes are released for the latest version published on WordPress.org.
+Security fixes are provided through this repository for supported releases.
 
 ## Authentication and authorization
 

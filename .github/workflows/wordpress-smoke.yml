@@ -24,22 +24,22 @@ jobs:
         run: |
           npx --yes @wordpress/env run cli wp config set WP_DEBUG true --raw
           npx --yes @wordpress/env run cli wp eval 'if ( ! defined( "WP_DEBUG" ) || ! WP_DEBUG ) { WP_CLI::error( "WP_DEBUG must be enabled for this release-review smoke run." ); }'
-      - name: Activate BC MCP Abilities
-        run: npx --yes @wordpress/env run cli wp plugin activate bc-mcp-abilities
+      - name: Activate WordPress AI MCP Integration
+        run: npx --yes @wordpress/env run cli wp plugin activate wordpress-ai-mcp-integration
       - name: Verify registered abilities and authorization defaults
         run: |
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/standalone-smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/chatgpt-connection-smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/oauth-lifecycle-smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/plugin-directory-review-smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/extended-abilities-smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/admin-dashboard-smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/taxonomy-menu-smoke.php
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/activity-security-smoke.php
-          npx --yes @wordpress/env run cli wp option update bc_mcp_abilities_disabled_reads '["list-taxonomies"]' --format=json
-          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/read-disabled-smoke.php
-          npx --yes @wordpress/env run cli wp option delete bc_mcp_abilities_disabled_reads
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/standalone-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/chatgpt-connection-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/oauth-lifecycle-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/plugin-directory-review-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/extended-abilities-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/admin-dashboard-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/taxonomy-menu-smoke.php
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/activity-security-smoke.php
+          npx --yes @wordpress/env run cli wp option update jh_mcp_abilities_disabled_reads '["list-taxonomies"]' --format=json
+          npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/read-disabled-smoke.php
+          npx --yes @wordpress/env run cli wp option delete jh_mcp_abilities_disabled_reads
       - name: Stop disposable WordPress environment
         if: always()
         run: npx --yes @wordpress/env stop || true

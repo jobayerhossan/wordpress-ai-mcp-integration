@@ -2,7 +2,7 @@
 /**
  * Permission-scoped WordPress categories, tags and custom taxonomy abilities.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Exposes safe taxonomy reads and explicitly enabled term assignment writes.
  */
-final class BC_MCP_Abilities_Taxonomies {
+final class JH_MCP_Integration_Taxonomies {
 	/**
 	 * Register taxonomy abilities.
 	 *
@@ -22,17 +22,17 @@ final class BC_MCP_Abilities_Taxonomies {
 			'type'    => 'integer',
 			'minimum' => 1,
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'list-taxonomies',
-			__( 'List Editable Taxonomies', 'bc-mcp-abilities' ),
-			__( 'List publicly visible taxonomies associated with permitted posts and custom content.', 'bc-mcp-abilities' ),
+			__( 'List Editable Taxonomies', 'wordpress-ai-mcp-integration' ),
+			__( 'List publicly visible taxonomies associated with permitted posts and custom content.', 'wordpress-ai-mcp-integration' ),
 			self::schema(),
 			array( __CLASS__, 'list_taxonomies' )
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'list-taxonomy-terms',
-			__( 'List Taxonomy Terms', 'bc-mcp-abilities' ),
-			__( 'Read bounded category, tag and public custom-taxonomy terms.', 'bc-mcp-abilities' ),
+			__( 'List Taxonomy Terms', 'wordpress-ai-mcp-integration' ),
+			__( 'Read bounded category, tag and public custom-taxonomy terms.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'taxonomy' => $str,
@@ -48,10 +48,10 @@ final class BC_MCP_Abilities_Taxonomies {
 			),
 			array( __CLASS__, 'list_terms' )
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'get-post-terms',
-			__( 'Read Assigned Post Terms', 'bc-mcp-abilities' ),
-			__( 'Read taxonomy assignments and a concurrency token for one editable post.', 'bc-mcp-abilities' ),
+			__( 'Read Assigned Post Terms', 'wordpress-ai-mcp-integration' ),
+			__( 'Read taxonomy assignments and a concurrency token for one editable post.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_id'  => $int,
@@ -61,10 +61,10 @@ final class BC_MCP_Abilities_Taxonomies {
 			),
 			array( __CLASS__, 'get_post_terms' )
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'create-taxonomy-term',
-			__( 'Create Taxonomy Term', 'bc-mcp-abilities' ),
-			__( 'Create a category, tag or eligible public custom term with taxonomy-level permissions.', 'bc-mcp-abilities' ),
+			__( 'Create Taxonomy Term', 'wordpress-ai-mcp-integration' ),
+			__( 'Create a category, tag or eligible public custom term with taxonomy-level permissions.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'taxonomy'    => $str,
@@ -91,10 +91,10 @@ final class BC_MCP_Abilities_Taxonomies {
 			array( __CLASS__, 'create_term' ),
 			false
 		);
-		BC_MCP_Abilities::add(
+		JH_MCP_Integration::add(
 			'assign-post-terms',
-			__( 'Replace Assigned Taxonomy Terms', 'bc-mcp-abilities' ),
-			__( 'Replace the terms for one permitted post after comparing its current assignment revision. An empty array clears the terms.', 'bc-mcp-abilities' ),
+			__( 'Replace Assigned Taxonomy Terms', 'wordpress-ai-mcp-integration' ),
+			__( 'Replace the terms for one permitted post after comparing its current assignment revision. An empty array clears the terms.', 'wordpress-ai-mcp-integration' ),
 			self::schema(
 				array(
 					'post_id'           => $int,
@@ -156,11 +156,11 @@ final class BC_MCP_Abilities_Taxonomies {
 		$name     = sanitize_key( (string) $name );
 		$taxonomy = get_taxonomy( $name );
 		if ( ! $taxonomy || ! $taxonomy->public || ! $taxonomy->show_ui ) {
-			return new WP_Error( 'bc_mcp_taxonomy_denied', __( 'Taxonomy is unavailable.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_denied', __( 'Taxonomy is unavailable.', 'wordpress-ai-mcp-integration' ) );
 		}
-		$eligible = array_keys( BC_MCP_Abilities_Content::editable_types() );
+		$eligible = array_keys( JH_MCP_Integration_Content::editable_types() );
 		if ( ! array_intersect( (array) $taxonomy->object_type, $eligible ) ) {
-			return new WP_Error( 'bc_mcp_taxonomy_type', __( 'Taxonomy is not attached to permitted public content.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_type', __( 'Taxonomy is not attached to permitted public content.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return $taxonomy;
 	}
@@ -173,9 +173,9 @@ final class BC_MCP_Abilities_Taxonomies {
 	 */
 	private static function post( $id ) {
 		$post  = get_post( absint( $id ) );
-		$types = BC_MCP_Abilities_Content::editable_types();
+		$types = JH_MCP_Integration_Content::editable_types();
 		if ( ! $post || ! isset( $types[ $post->post_type ] ) || ! current_user_can( 'edit_post', $post->ID ) ) {
-			return new WP_Error( 'bc_mcp_taxonomy_post_denied', __( 'Post is unavailable or editing is not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_post_denied', __( 'Post is unavailable or editing is not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		return $post;
 	}
@@ -218,7 +218,7 @@ final class BC_MCP_Abilities_Taxonomies {
 				'slug'         => $tax->name,
 				'label'        => $tax->label,
 				'hierarchical' => (bool) $tax->hierarchical,
-				'post_types'   => array_values( array_intersect( $tax->object_type, array_keys( BC_MCP_Abilities_Content::editable_types() ) ) ),
+				'post_types'   => array_values( array_intersect( $tax->object_type, array_keys( JH_MCP_Integration_Content::editable_types() ) ) ),
 			);
 		}
 		return self::ok( array( 'taxonomies' => $items ) );
@@ -296,7 +296,7 @@ final class BC_MCP_Abilities_Taxonomies {
 			return $tax;
 		}
 		if ( ! is_object_in_taxonomy( $post->post_type, $tax->name ) ) {
-			return new WP_Error( 'bc_mcp_taxonomy_not_associated', __( 'Taxonomy is not assigned to that post type.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_not_associated', __( 'Taxonomy is not assigned to that post type.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$state = self::state( $post, $tax->name );
 		return is_wp_error( $state ) ? $state : self::ok( $state );
@@ -314,11 +314,11 @@ final class BC_MCP_Abilities_Taxonomies {
 			return $tax;
 		}
 		if ( ! current_user_can( $tax->cap->manage_terms ) || ! current_user_can( $tax->cap->edit_terms ) ) {
-			return new WP_Error( 'bc_mcp_taxonomy_create_denied', __( 'Creating terms in this taxonomy is not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_create_denied', __( 'Creating terms in this taxonomy is not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$name = sanitize_text_field( $input['name'] );
 		if ( '' === $name || strlen( $name ) > 200 ) {
-			return new WP_Error( 'bc_mcp_taxonomy_term_name', __( 'Provide a valid term name.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_term_name', __( 'Provide a valid term name.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$args = array();
 		if ( isset( $input['description'] ) ) {
@@ -330,7 +330,7 @@ final class BC_MCP_Abilities_Taxonomies {
 		if ( ! empty( $input['parent_id'] ) ) {
 			$parent = get_term( absint( $input['parent_id'] ), $tax->name );
 			if ( ! $tax->hierarchical || ! $parent || is_wp_error( $parent ) ) {
-				return new WP_Error( 'bc_mcp_taxonomy_parent', __( 'Parent term is invalid.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_taxonomy_parent', __( 'Parent term is invalid.', 'wordpress-ai-mcp-integration' ) );
 			}
 			$args['parent'] = (int) $parent->term_id;
 		}
@@ -363,23 +363,23 @@ final class BC_MCP_Abilities_Taxonomies {
 			return $tax;
 		}
 		if ( ! is_object_in_taxonomy( $post->post_type, $tax->name ) || ! current_user_can( $tax->cap->assign_terms ) ) {
-			return new WP_Error( 'bc_mcp_taxonomy_assign_denied', __( 'Term assignment is not permitted.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_assign_denied', __( 'Term assignment is not permitted.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$current = self::state( $post, $tax->name );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
 		if ( ! hash_equals( $current['revision'], (string) $input['expected_revision'] ) ) {
-			return new WP_Error( 'bc_mcp_taxonomy_conflict', __( 'Assigned terms changed; read the post terms again before updating.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_conflict', __( 'Assigned terms changed; read the post terms again before updating.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$ids = $input['term_ids'];
 		if ( ! is_array( $ids ) || count( $ids ) > 30 || count( array_unique( $ids ) ) !== count( $ids ) ) {
-			return new WP_Error( 'bc_mcp_taxonomy_assign_input', __( 'Supply up to 30 unique term IDs.', 'bc-mcp-abilities' ) );
+			return new WP_Error( 'jh_mcp_taxonomy_assign_input', __( 'Supply up to 30 unique term IDs.', 'wordpress-ai-mcp-integration' ) );
 		}
 		$term_ids = array();
 		foreach ( $ids as $id ) {
 			if ( ! is_int( $id ) || $id < 1 || ! term_exists( $id, $tax->name ) ) {
-				return new WP_Error( 'bc_mcp_taxonomy_invalid_term', __( 'One or more terms do not exist in the chosen taxonomy.', 'bc-mcp-abilities' ) );
+				return new WP_Error( 'jh_mcp_taxonomy_invalid_term', __( 'One or more terms do not exist in the chosen taxonomy.', 'wordpress-ai-mcp-integration' ) );
 			}
 			$term_ids[] = $id;
 		}

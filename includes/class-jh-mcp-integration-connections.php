@@ -2,7 +2,7 @@
 /**
  * Standalone ChatGPT/remote MCP connection settings screen.
  *
- * @package BCMCPAbilities
+ * @package JHMCPIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Keep standalone connection settings separate from ability write permissions.
  */
-final class BC_MCP_Abilities_Connections {
+final class JH_MCP_Integration_Connections {
 
 	/**
 	 * Register settings using the WordPress Settings API.
@@ -19,7 +19,7 @@ final class BC_MCP_Abilities_Connections {
 	 */
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
-		add_action( 'update_option_bc_mcp_oauth_debug_enabled', array( __CLASS__, 'clear_diagnostics' ), 10, 2 );
+		add_action( 'update_option_jh_mcp_oauth_debug_enabled', array( __CLASS__, 'clear_diagnostics' ), 10, 2 );
 	}
 
 	/**
@@ -32,7 +32,7 @@ final class BC_MCP_Abilities_Connections {
 	public static function clear_diagnostics( $old_value, $value ) {
 		unset( $old_value );
 		if ( '1' !== (string) $value ) {
-			delete_option( 'bc_mcp_oauth_debug_events' );
+			delete_option( 'jh_mcp_oauth_debug_events' );
 		}
 	}
 
@@ -42,13 +42,13 @@ final class BC_MCP_Abilities_Connections {
 	 * @return void
 	 */
 	public static function register_settings() {
-		foreach ( array( BC_MCP_Abilities_Server::OPTION, BC_MCP_Abilities_OAuth::OPTION, 'bc_mcp_oauth_debug_enabled' ) as $option ) {
+		foreach ( array( JH_MCP_Integration_Server::OPTION, JH_MCP_Integration_OAuth::OPTION, 'jh_mcp_oauth_debug_enabled' ) as $option ) {
 			register_setting(
-				'bc_mcp_connections',
+				'jh_mcp_connections',
 				$option,
 				array(
 					'type'              => 'string',
-					'description'       => __( 'Enable the standalone BC MCP connection.', 'bc-mcp-abilities' ),
+					'description'       => __( 'Enable the standalone Jobayer MCP connection.', 'wordpress-ai-mcp-integration' ),
 					'default'           => '0',
 					'show_in_rest'      => false,
 					'sanitize_callback' => array( __CLASS__, 'sanitize_toggle' ),

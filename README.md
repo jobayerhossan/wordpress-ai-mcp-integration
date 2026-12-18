@@ -4,7 +4,7 @@ A WordPress AI integration project by **Jobayer Hossan** ([jobayerhossan.com](ht
 
 The plugin registers 54 scoped abilities through the native WordPress Abilities API. Connect ChatGPT or Claude through the plugin's built-in OAuth-protected MCP endpoint, or use any compatible MCP provider such as the optional official [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
 
-This repository is a separately maintained copy of the original [BC MCP Abilities](https://github.com/bitwisecode/bc-mcp-abilities) project. The existing `bc-mcp-abilities` technical identifiers are intentionally retained for compatibility; the plugin has not yet undergone a full code-level rebrand.\n\n## Abilities
+## Abilities
 
 | Module | Abilities |
 | --- | --- |
@@ -17,7 +17,7 @@ This repository is a separately maintained copy of the original [BC MCP Abilitie
 | Menus | `list-menus`, `get-menu`, `create-menu`, `add-menu-item` |
 | Diagnostics | `pagespeed-audit` |
 
-Full names are prefixed with `bc-mcp-abilities/`. Elementor, WooCommerce, Rank Math and Yoast SEO abilities need the corresponding plugin.
+Full names are prefixed with `wordpress-ai-mcp-integration/`. Elementor, WooCommerce, Rank Math and Yoast SEO abilities need the corresponding plugin.
 
 ## Rank Math 301 redirects
 
@@ -30,7 +30,7 @@ When Rank Math's Redirections module is active, six abilities can inspect and ma
 - `rankmath-delete-redirect`: permanently remove an ID only with its current revision token.
 - `rankmath-bulk-import-redirects`: preview up to 50 mappings, detect duplicates/conflicts, then import only after supplying the current inventory revision and `apply: true`.
 
-Write abilities are administrator-only and disabled by default under **Settings → BC MCP Abilities**. Redirect targets must be local to the WordPress site, either a relative path or a full same-site URL; homepage targets are allowed. These abilities use Rank Math's own redirection model, rather than writing directly to its database. Importing redirect rules does not remove existing theme-level PHP redirects, which must be audited separately.
+Write abilities are administrator-only and disabled by default under **Settings → WordPress AI MCP Integration**. Redirect targets must be local to the WordPress site, either a relative path or a full same-site URL; homepage targets are allowed. These abilities use Rank Math's own redirection model, rather than writing directly to its database. Importing redirect rules does not remove existing theme-level PHP redirects, which must be audited separately.
 
 ## Permissions
 
@@ -41,7 +41,7 @@ Write abilities are administrator-only and disabled by default under **Settings 
 
 ## Connecting ChatGPT
 
-1. Open **Settings → BC MCP Abilities → Connections**.
+1. Open **Settings → WordPress AI MCP Integration → Connections**.
 2. Turn on **Enable MCP connection** and **Secure WordPress sign-in**. HTTPS and pretty permalinks are required.
 3. In ChatGPT, add a custom MCP connection with the MCP server URL shown, choose automatic OAuth registration, then sign in to WordPress and approve access.
 
@@ -61,4 +61,4 @@ GitHub Actions runs PHP lint (7.4–8.4), WordPress Coding Standards, Plugin Che
 
 See [SECURITY.md](SECURITY.md) for security details and how to report a vulnerability.
 
-Maintained by **Jobayer Hossan**. License: GPL-2.0-or-later. Original copyright and attribution retained in [LICENSE](LICENSE).
+Maintained by **Jobayer Hossan**. Licensed under GPL-2.0-or-later; see [LICENSE](LICENSE).

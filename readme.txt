@@ -12,7 +12,8 @@ WordPress AI integration maintained by Jobayer Hossan, featuring permission-chec
 
 == Description ==
 
-Maintained by Jobayer Hossan (https://jobayerhossan.com). Based on the original GPL-licensed BC MCP Abilities project; existing internal ability names and WordPress settings labels remain unchanged for compatibility. Original copyright notice is retained in LICENSE.\n
+Maintained by Jobayer Hossan (https://jobayerhossan.com).
+
 
 WordPress AI MCP Integration lets AI assistants work with your WordPress site through the native WordPress Abilities API. It provides up to 54 scoped actions for reading and managing posts, pages, custom content, media, categories and tags, navigation menus, Elementor pages, WooCommerce products, SEO fields and Rank Math redirections. Some actions require separate supported plugins; disabled read-only actions are not exposed.
 
@@ -39,11 +40,11 @@ When the Rank Math Redirections module is active, administrators can use six add
 
 == Privacy & External Services ==
 
-This plugin does not send website data to a central service operated by Jobayer Hossan or BitwiseCode or use analytics trackers. Its MCP endpoint runs on the installed WordPress site. The external services listed below are optional, and installing or activating the plugin does not automatically transmit data to them.
+This plugin does not send website data to a centralized service or use analytics trackers. Its MCP endpoint runs on the installed WordPress site. The external services listed below are optional, and installing or activating the plugin does not automatically transmit data to them.
 
 = Google PageSpeed Insights (Google) =
 
-Purpose: Offer the optional read-only AI action bc-mcp-abilities/pagespeed-audit. This action is not a separate WordPress dashboard or settings page. When an authenticated WordPress administrator explicitly requests an audit for a publicly accessible HTTPS page on their own website, the WordPress server sends that public page URL to Google's PageSpeed Insights API (https://www.googleapis.com/pagespeedonline/v5/runPagespeed). Google can fetch and analyze that URL and return Lighthouse performance, accessibility, best-practices and SEO results. Google's API may reject requests or be temporarily unavailable; the plugin does not guarantee an audit result. No WordPress account passwords or private post content are sent by this action. Requests do not happen automatically; successful results are cached locally for one hour.
+Purpose: Offer the optional read-only AI action wordpress-ai-mcp-integration/pagespeed-audit. This action is not a separate WordPress dashboard or settings page. When an authenticated WordPress administrator explicitly requests an audit for a publicly accessible HTTPS page on their own website, the WordPress server sends that public page URL to Google's PageSpeed Insights API (https://www.googleapis.com/pagespeedonline/v5/runPagespeed). Google can fetch and analyze that URL and return Lighthouse performance, accessibility, best-practices and SEO results. Google's API may reject requests or be temporarily unavailable; the plugin does not guarantee an audit result. No WordPress account passwords or private post content are sent by this action. Requests do not happen automatically; successful results are cached locally for one hour.
 
 Provider: Google. API terms: https://developers.google.com/terms . Privacy policy: https://policies.google.com/privacy . API information: https://developers.google.com/speed/docs/insights/v5/get-started .
 
@@ -63,7 +64,7 @@ When an authorized administrator explicitly enables and invokes the image-import
 
 The plugin stores connection configuration, registered OAuth clients, short-lived OAuth authorization/access data, a list of each user's approved assistant connections, administrator-selected ability permissions and at most 100 execution audit records. Audit entries include the timestamp, numeric WordPress user ID, action name, read/edit type and outcome, and expire after up to seven days. They do not contain prompts, request bodies, tokens, passwords or response data. Administrators can export or clear local audit history. Additional connection diagnostics are off unless enabled by an administrator, and retain sanitized events for no more than 24 hours.
 
-Administrators can see and revoke connected assistants under Settings > BC MCP Abilities > Connections. Changing a user's password or role, or turning the MCP connection or WordPress sign-in off, disconnects the affected assistants. Unused client registrations are removed automatically.
+Administrators can see and revoke connected assistants under Settings > WordPress AI MCP Integration > Connections. Changing a user's password or role, or turning the MCP connection or WordPress sign-in off, disconnects the affected assistants. Unused client registrations are removed automatically.
 
 Uninstall removes plugin-owned settings, registered OAuth clients, connection approvals, stored OAuth codes and tokens, audit history and Elementor recovery data, on every site of a multisite network. On sites with a persistent object cache, cached temporary credentials expire on their own; all existing credentials become invalid after plugin removal. Uninstall does not delete ordinary WordPress posts, pages, products or media.
 
@@ -97,10 +98,10 @@ Only when a site administrator has enabled the specific editing action, and the 
 HTTPS and pretty permalinks (any setting other than Plain under Settings > Permalinks). If your site is behind a proxy or CDN, WordPress must detect HTTPS correctly.
 
 = Why is there no PageSpeed Insights screen in WordPress? =
-The PageSpeed action is available through the Abilities API and supported AI assistants, not as a separate WordPress admin page. On a public HTTPS website, a connected administrator can request the pagespeed-audit action. Administrators can hide this read-only action under Settings > BC MCP Abilities > Abilities & permissions. The action also depends on Google's API being available.
+The PageSpeed action is available through the Abilities API and supported AI assistants, not as a separate WordPress admin page. On a public HTTPS website, a connected administrator can request the pagespeed-audit action. Administrators can hide this read-only action under Settings > WordPress AI MCP Integration > Abilities & permissions. The action also depends on Google's API being available.
 
 = How do I disconnect an AI assistant? =
-Go to Settings > BC MCP Abilities > Connections and revoke the connection, or choose Disconnect all assistants. Turning off the MCP connection or WordPress sign-in also disconnects everyone.
+Go to Settings > WordPress AI MCP Integration > Connections and revoke the connection, or choose Disconnect all assistants. Turning off the MCP connection or WordPress sign-in also disconnects everyone.
 
 = Does turning off the connection block every route? =
 It turns off the built-in ChatGPT and Claude connections. Actions remain available through the WordPress Abilities REST API and the official MCP Adapter to users who authenticate another way, such as with an Application Password. To restrict every route, hide read-only actions or leave editing actions disabled.

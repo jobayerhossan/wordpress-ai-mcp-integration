@@ -44,7 +44,7 @@ jobs:
         run: |
           npx --yes @wordpress/env run cli wp eval 'if ( ! function_exists( "wc_get_product" ) || ! defined( "WPSEO_VERSION" ) ) { WP_CLI::error( "WooCommerce and Yoast SEO must be active before integration tests." ); }'
       - name: Test SEO fields and product price guards
-        run: npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/bc-mcp-abilities/tests/seo-pricing-integration.php
+        run: npx --yes @wordpress/env run cli wp eval-file /var/www/html/wp-content/plugins/wordpress-ai-mcp-integration/tests/seo-pricing-integration.php
       - name: Display WordPress debug log if integration fails
         if: failure()
         run: npx --yes @wordpress/env run wordpress cat /var/www/html/wp-content/debug.log || true

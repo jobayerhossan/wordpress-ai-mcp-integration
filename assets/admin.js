@@ -1,16 +1,16 @@
-/* Progressive enhancement for the BC MCP settings dashboard. No network calls. */
+/* Progressive enhancement for the Jobayer MCP settings dashboard. No network calls. */
 (function () {
 	'use strict';
-	var root = document.getElementById('bc-mcp-admin');
+	var root = document.getElementById('jh-mcp-admin');
 	if (!root) {
 		return;
 	}
 
-	var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-bc-tab]'));
-	var panels = Array.prototype.slice.call(root.querySelectorAll('.bc-tab-panel'));
-	var known = tabs.map(function (tab) { return tab.getAttribute('data-bc-tab'); });
-	var storeKey = 'bc_mcp_dashboard_active_tab';
-	var strings = window.bcMcpSettings || {};
+	var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-jh-tab]'));
+	var panels = Array.prototype.slice.call(root.querySelectorAll('.jh-tab-panel'));
+	var known = tabs.map(function (tab) { return tab.getAttribute('data-jh-tab'); });
+	var storeKey = 'jh_mcp_dashboard_active_tab';
+	var strings = window.jhMcpSettings || {};
 	function text(key, fallback) {
 		return typeof strings[key] === 'string' ? strings[key] : fallback;
 	}
@@ -20,7 +20,7 @@
 			name = 'overview';
 		}
 		tabs.forEach(function (tab) {
-			var active = tab.getAttribute('data-bc-tab') === name;
+			var active = tab.getAttribute('data-jh-tab') === name;
 			tab.classList.toggle('is-active', active);
 			tab.setAttribute('aria-selected', active ? 'true' : 'false');
 			tab.setAttribute('tabindex', active ? '0' : '-1');
@@ -29,7 +29,7 @@
 			}
 		});
 		panels.forEach(function (panel) {
-			panel.hidden = panel.id !== 'bc-panel-' + name;
+			panel.hidden = panel.id !== 'jh-panel-' + name;
 		});
 		try {
 			window.sessionStorage.setItem(storeKey, name);
@@ -39,7 +39,7 @@
 	}
 
 	var start = 'overview';
-	var hashName = window.location.hash.replace(/^#bc-panel-/, '');
+	var hashName = window.location.hash.replace(/^#jh-panel-/, '');
 	if (known.indexOf(hashName) !== -1) {
 		start = hashName;
 	} else {
@@ -53,11 +53,11 @@
 		}
 	}
 	switchTo(start, false);
-	root.classList.add('bc-ui-ready');
+	root.classList.add('jh-ui-ready');
 
 	tabs.forEach(function (tab, index) {
 		tab.addEventListener('click', function () {
-			switchTo(tab.getAttribute('data-bc-tab'), false);
+			switchTo(tab.getAttribute('data-jh-tab'), false);
 		});
 		tab.addEventListener('keydown', function (event) {
 			var next = index;
@@ -73,20 +73,20 @@
 				return;
 			}
 			event.preventDefault();
-			switchTo(tabs[next].getAttribute('data-bc-tab'), true);
+			switchTo(tabs[next].getAttribute('data-jh-tab'), true);
 		});
 	});
 
-	Array.prototype.slice.call(root.querySelectorAll('[data-bc-goto]')).forEach(function (button) {
+	Array.prototype.slice.call(root.querySelectorAll('[data-jh-goto]')).forEach(function (button) {
 		button.addEventListener('click', function () {
-			switchTo(button.getAttribute('data-bc-goto'), true);
+			switchTo(button.getAttribute('data-jh-goto'), true);
 		});
 	});
 
-	Array.prototype.slice.call(root.querySelectorAll('[data-bc-copy]')).forEach(function (copy) {
+	Array.prototype.slice.call(root.querySelectorAll('[data-jh-copy]')).forEach(function (copy) {
 		var originalLabel = copy.textContent;
 		copy.addEventListener('click', function () {
-			var input = document.getElementById(copy.getAttribute('data-bc-copy'));
+			var input = document.getElementById(copy.getAttribute('data-jh-copy'));
 			if (!input) {
 				return;
 			}
@@ -109,10 +109,10 @@
 		});
 	});
 
-	var search = root.querySelector('[data-bc-search]');
-	var controls = Array.prototype.slice.call(root.querySelectorAll('[data-bc-permission]'));
-	var enabledCount = root.querySelector('[data-bc-enabled-count]');
-	var empty = root.querySelector('[data-bc-no-results]');
+	var search = root.querySelector('[data-jh-search]');
+	var controls = Array.prototype.slice.call(root.querySelectorAll('[data-jh-permission]'));
+	var enabledCount = root.querySelector('[data-jh-enabled-count]');
+	var empty = root.querySelector('[data-jh-no-results]');
 	function updateCounts() {
 		var enabled = controls.filter(function (item) {
 			var input = item.querySelector('input[type="checkbox"]');
@@ -126,15 +126,15 @@
 		var term = (search ? search.value : '').toLocaleLowerCase().trim();
 		var visible = 0;
 		controls.forEach(function (item) {
-			var text = item.getAttribute('data-bc-search-text') || '';
+			var text = item.getAttribute('data-jh-search-text') || '';
 			var match = !term || text.indexOf(term) !== -1;
 			item.hidden = !match;
 			if (match) {
 				visible++;
 			}
 		});
-		Array.prototype.slice.call(root.querySelectorAll('[data-bc-group]')).forEach(function (group) {
-			group.hidden = !group.querySelector('[data-bc-permission]:not([hidden])');
+		Array.prototype.slice.call(root.querySelectorAll('[data-jh-group]')).forEach(function (group) {
+			group.hidden = !group.querySelector('[data-jh-permission]:not([hidden])');
 		});
 		if (empty) {
 			empty.hidden = visible !== 0;
@@ -148,15 +148,15 @@
 	});
 	updateCounts();
 
-	Array.prototype.slice.call(root.querySelectorAll('[data-bc-clear-activity]')).forEach(function (form) {
+	Array.prototype.slice.call(root.querySelectorAll('[data-jh-clear-activity]')).forEach(function (form) {
 		form.addEventListener('submit', function (event) {
-			if (!window.confirm(text('confirmClear', 'Permanently clear the stored BC MCP activity history?'))) {
+			if (!window.confirm(text('confirmClear', 'Permanently clear the stored Jobayer MCP activity history?'))) {
 				event.preventDefault();
 			}
 		});
 	});
 
-	Array.prototype.slice.call(root.querySelectorAll('[data-bc-revoke-all]')).forEach(function (form) {
+	Array.prototype.slice.call(root.querySelectorAll('[data-jh-revoke-all]')).forEach(function (form) {
 		form.addEventListener('submit', function (event) {
 			if (!window.confirm(text('confirmRevoke', 'Disconnect every connected AI assistant?'))) {
 				event.preventDefault();
